@@ -117,6 +117,7 @@ input,select{height:46px;font:16px var(--body);background:var(--panel);color:var
 .spot i{width:14px;height:14px;border-radius:50%;background:var(--paper);border:3px solid #101a16;box-shadow:0 0 0 1.5px var(--paper)}
 .spot:hover i{background:var(--gold)}.spot[aria-pressed=true]{color:#fff;z-index:2}.spot[aria-pressed=true] i{background:var(--red);box-shadow:0 0 0 2px #fff,0 0 0 9px #c2362b66}
 #place{background:var(--panel);padding:28px clamp(20px,2.4vw,36px)}#place .tile{width:112px;margin-bottom:18px}#place h2{margin-bottom:18px}#place small{display:block;color:var(--dim);font-size:15px}
+@media(min-width:1081px){#place{height:0;min-height:100%;overflow:auto}}
 /* lodges and dream */
 .lodge{background:linear-gradient(180deg,#2c0607,#1a0405)}.room{height:clamp(340px,62vh,620px);position:relative;overflow:hidden}.room svg{width:100%;height:100%;display:block}
 .room::after{content:"";position:absolute;inset:0;background:radial-gradient(75% 90% at 50% 45%,#0000 40%,#120203c9),linear-gradient(0deg,#2c0607,#2c060700 30%)}

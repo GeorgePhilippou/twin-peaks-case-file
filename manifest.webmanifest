@@ -1,0 +1,21 @@
+{
+ "name": "Twin Peaks case file",
+ "short_name": "Twin Peaks",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0c1311",
+ "theme_color": "#0a100e",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
