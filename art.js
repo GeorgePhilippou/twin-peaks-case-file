@@ -1,0 +1,108 @@
+/* Original drawings. Each emblem is a 48x48 SVG fragment: k = ink, r = red, c = cream, g = green, w = wood. */
+const K="#1b1712",R="#b3221f",C="#f3e6c8",G="#2f5a48",W="#8a5a34",B="#5f86a0",Y="#d9a441";
+const p=(d,f,s,w)=>`<path d="${d}" fill="${f||"none"}"${s?` stroke="${s}" stroke-width="${w||2}" stroke-linecap="round" stroke-linejoin="round"`:""}/>`,
+ c=(x,y,r,f,s)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f||"none"}"${s?` stroke="${s}" stroke-width="2"`:""}/>`,
+ b=(x,y,w,h,f,r,s)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r||0}" fill="${f||"none"}"${s?` stroke="${s}" stroke-width="2"`:""}/>`,
+ t=(x,y,s,f,z)=>`<text x="${x}" y="${y}" font-family="Courier Prime,Courier New,monospace" font-weight="700" font-size="${z||14}" text-anchor="middle" fill="${f||K}">${s}</text>`;
+const EM={
+coffee:b(10,18,22,20,C,4)+p("M32 22h4a5 5 0 0 1 0 11h-4","none",C,3)+b(13,20,16,4,K,2)+p("M17 13c-3-4 3-5 0-9M25 13c-3-4 3-5 0-9","none",C),
+star:p("M24 5l5.500 12.500 13.500 1.200-10.200 9 3 13.300L24 34l-11.800 7 3-13.300L5 18.700l13.500-1.200z",Y,K)+c(24,24,5,C,K),
+feather:p("M38 6C20 8 12 20 13 34c14 0 24-10 25-28z",C,K)+p("M9 42L32 13M17 31l8-1M21 25l8-1","none",K),
+tear:p("M24 6c8 12 12 17 12 23a12 12 0 0 1-24 0c0-6 4-11 12-23z",B,K)+p("M18 30a6 6 0 0 0 5 6","none",C),
+phone:b(8,24,32,16,R,5,K)+c(24,32,5,C,K)+p("M6 20c0-12 36-12 36 0v3h-9v-4c-5-2-13-2-18 0v4H6z",R,K),
+scope:p("M12 42h26M18 38h14","none",K,3)+p("M30 38c9-6 8-18-2-21","none",K,3)+p("M15 9l7-3 8 18-7 3z",C,K)+b(14,30,14,3,K),
+steth:p("M12 6v10a9 9 0 0 0 18 0V6M21 25v7a8 8 0 0 0 16 0v-4","none",C,3)+c(37,24,5,R,K),
+crown:p("M7 36l-2-21 11 9 8-15 8 15 11-9-2 21z",Y,K)+c(24,29,3,R)+c(14,31,2,C)+c(34,31,2,C),
+record:c(24,24,19,K,C)+c(24,24,13,"none","#4a4238")+c(24,24,7,R)+c(24,24,2,C),
+eye:p("M4 24c10-15 30-15 40 0-10 15-30 15-40 0z",C,K)+c(24,24,8,G,K)+c(24,24,3.5,K),
+glasses:c(14,26,9,C,K)+c(34,26,9,C,K)+p("M23 25q1-2 2 0M5 24l-1-8M43 24l1-8","none",K,3),
+rose:p("M24 24v20M24 36c-8 0-10-4-10-7 6 0 9 3 10 7z",G,G,3)+c(24,16,11,R,K)+p("M18 15c3-6 12-4 11 2-1 5-9 4-8 0 1-3 5-2 5 0","none",K),
+bike:c(11,33,8,"none",C)+c(37,33,8,"none",C)+p("M11 33l9-13h11l6 13M20 20l5 13h-7","none",C,3)+p("M15 18h10M31 20l-2-8h7","none",R,4),
+ball:p("M6 34C6 16 20 6 40 8c2 20-8 34-26 34-6 0-8-2-8-8z",W,K)+p("M17 32l15-16M19 25l5 5M24 20l5 5","none",C),
+bridge:p("M3 32h42M3 38h42","none",C,3)+p("M5 32L13 14h22l8 18M13 14l8 18 8-18M21 32l14-18","none",R,2.500),
+shoe:p("M5 14c5 0 8 2 11 7 5 8 13 11 24 12 3 1 4 5 2 6H25c-7-3-11-9-14-14v14H8z",R,K),
+cigar:b(4,24,28,9,W,4,K)+b(26,24,6,9,Y)+b(32,24,7,9,"#c9c0b0",2)+p("M38 19c-4-5 5-6 1-13","none",C),
+bread:p("M6 36C4 28 30 4 40 8c6 6-20 34-28 34-4 0-6-2-6-6z",Y,K)+p("M15 27l5 4M22 20l5 4M29 14l4 4","none",K),
+arrow:p("M8 40L36 12","none",W,3)+p("M30 8l12-2-2 12z",R,K)+p("M8 40l-3-7M8 40l7 3M12 36l-3-7M12 36l7 3","none",C),
+perfume:b(12,20,24,22,"#d99a9a",5,K)+b(19,10,10,9,Y,2,K)+p("M12 31h24v6a5 5 0 0 1-5 5H17a5 5 0 0 1-5-5z",R)+c(35,9,2,C)+c(41,6,2,C)+c(41,13,2,C),
+mirror:c(24,17,13,B,Y)+p("M24 31v13M16 44h16","none",Y,4)+p("M17 19l9-9","none",C),
+ledger:b(8,6,32,36,G,2,K)+b(12,12,24,9,C)+p("M14 27h20M14 32h20M14 37h12","none",C),
+fish:p("M4 24c8-14 24-14 31-2l9-8v20l-9-8C28 38 12 38 4 24z",B,K)+c(13,22,2,K)+p("M22 17c4 4 4 10 0 14","none",K),
+pie:p("M4 20h38L30 38H12z",R,K)+p("M3 20c0-7 40-7 40 0z",Y,K)+p("M14 17l3-3M22 16l3-3M30 17l3-3","none",K)+c(17,28,2.500,K)+c(27,30,2.500,K),
+apron:p("M16 6h16v10l6 4v22H10V20l6-4z",B,K)+p("M10 27h28","none",C,3)+b(17,30,14,8,C,2)+p("M16 6c0-4 16-4 16 0","none",K),
+truck:b(3,12,25,22,C,1,K)+p("M28 18h9l7 8v8H28z",R,K)+p("M32 21h4l4 5h-8z",B)+c(12,36,5,K,C)+c(36,36,5,K,C),
+pump:b(10,8,20,34,R,3,K)+b(14,12,12,9,C,1)+p("M30 18h5v15a3 3 0 0 0 6 0V17l-5-5","none",K,3)+p("M6 42h28","none",K,3),
+drape:p("M4 8h40","none",Y,4)+p("M7 10h15c0 14-4 20-15 32zM41 10H26c0 14 4 20 15 32z",G,K)+p("M12 12c0 10-1 16-3 24M36 12c0 10 1 16 3 24","none",K),
+domino:`<g transform="rotate(18 24 24)">${b(14,4,20,40,C,3,K)}${p("M16 24h16","none",K)}${[[19,9],[24,14],[29,19],[19,29],[24,34],[29,39]].map(a=>c(a[0],a[1],2,K)).join("")}</g>`,
+coconut:c(24,26,16,W,K)+c(18,23,2.200,K)+c(28,22,2.200,K)+c(24,29,2.200,K)+p("M14 14l3 4M24 9v5M34 14l-3 4","none",K),
+log:p("M10 14h26a8 10 0 0 1 0 20H10z",W,K)+`<ellipse cx="11" cy="24" rx="7" ry="10" fill="${Y}" stroke="${K}" stroke-width="2"/><ellipse cx="11" cy="24" rx="3" ry="5" fill="none" stroke="${K}" stroke-width="1.500"/>`+p("M22 19h12M24 29h13","none",K),
+medal:p("M14 4h8l4 16h-6zM34 4h-8l-4 16h6z",B,K)+c(24,31,11,Y,K)+p("M24 24l2 5h5l-4 3 1.500 5-4.500-3-4.500 3 1.500-5-4-3h5z",C),
+sleeve:p("M10 8h20l8 10-3 24H14z","#6d7263",K)+p("M14 24c8 3 15 2 22-1","none",K)+c(27,34,2.500,C,K)+p("M27 31v-5","none",C),
+sketch:b(6,4,36,40,C,1,K)+p("M15 14c-5 14 0 24 3 26M33 14c5 14 0 24-3 26M15 14c4-7 14-7 18 0","none",K)+p("M19 21h4M26 21h4M24 22v7M19 34c4-3 7-3 11 0","none",K),
+chevron:[8,20,32].map((y,i)=>p(`M2 ${y+8}l11-8 11 8 11-8 11 8`,"none",i%2?C:R,5)).join(""),
+letter:p("M10 8l26-2 3 32-28 3z",C,K)+t(24,33,"T",K,26),
+cards:`<g transform="rotate(-12 18 26)">${b(8,10,20,29,C,3,K)}${t(18,31,"K",K,18)}</g><g transform="rotate(12 30 26)">${b(20,10,20,29,C,3,K)}${t(30,31,"J",R,18)}</g>`,
+chip:c(24,24,19,R,K)+c(24,24,12,C,K)+[0,60,120,180,240,300].map(a=>`<rect x="22" y="5" width="4" height="7" fill="${C}" transform="rotate(${a} 24 24)"/>`).join("")+t(24,30,"J",K,17),
+bird:p("M8 30C8 16 18 8 28 10c6 1 8 5 8 8l8 3-8 4c-2 10-12 14-20 12L6 44z",K,C)+p("M36 18l8 3-8 3z",Y)+c(30,17,2,C)+p("M14 28c5 5 10 5 15 2","none",Y),
+diary:b(9,5,30,38,R,3,K)+b(13,10,18,12,C,1)+p("M15 14h13M15 18h9","none",K)+b(33,20,9,9,Y,2,K),
+cash:b(4,14,36,20,G,2,K)+b(8,18,36,20,"#7da77f",2,K)+c(26,28,6,C,K)+t(26,33,"$",K,13),
+magazine:b(9,5,30,38,Y,1,K)+b(13,16,22,22,K)+p("M13 38l8-11 5 6 4-4 5 9z",R)+p("M13 11h22","none",K,4),
+heart:p("M22 41C8 30 4 23 6 15c2-8 12-9 16-2l-4 7 6 5-4 7z",Y,K)+p("M27 41c14-11 17-18 15-26-2-7-10-9-15-3l-3 8 6 5-4 7z","none",Y),
+flame:p("M24 3c2 10 14 14 14 27a14 14 0 0 1-28 0c0-7 5-9 6-16 4 3 5 5 5 8 3-5 4-11 3-19z",R,K)+p("M24 24c1 6 6 7 6 12a6 6 0 0 1-12 0c0-5 5-6 6-12z",Y),
+camera:b(4,16,28,20,K,3,C)+p("M32 23l11-6v18l-11-6z",C,K)+c(13,12,5,K,C)+c(24,12,5,K,C)+c(10,22,2,R),
+train:b(4,12,40,22,"#7b3b2a",1,K)+b(18,15,12,19,K)+p("M4 18h14M30 18h14M4 27h14M30 27h14","none",K)+c(13,37,4,K,C)+c(35,37,4,K,C)+p("M2 43h44","none",C),
+shirt:p("M16 6l8 5 8-5 12 9-6 8-4-3v22H14V20l-4 3-6-8z","#d8d2c4",K)+p("M20 24c4-3 9 0 8 5s-2 9-5 8-7-9-3-13z",R),
+tape:b(4,11,40,27,K,3,C)+b(8,15,32,10,C,1)+c(16,30,4,C)+c(32,30,4,C)+p("M20 30h8","none",R,3),
+note:p("M9 6h30v29l-8 8H9z",C,K)+p("M39 35h-8v8","none",K)+p("M14 15h20M14 21h20M14 27h12","none",K),
+bottle:p("M20 4h8v11c0 5 6 6 6 13v16H14V28c0-7 6-8 6-13z","#6f9a86",K)+p("M34 26l-8 4 5 4-7 8","none",C)+c(42,20,4,"#8b867b",K),
+twine:c(24,24,16,"#c9a066",K)+p("M11 18c8 2 18 10 22 18M10 26c7 1 13 6 16 13M18 10c8 3 16 10 21 19M28 9c5 3 9 7 11 12","none",W)+p("M38 32c5 3 2 8 7 10","none","#c9a066",3),
+car:p("M3 30c0-6 6-7 12-8 5-6 10-8 17-7 5 1 7 5 8 8 4 1 5 3 5 7v3H3z",R,K)+p("M19 22c3-4 7-4 11-4l2 4z",C)+c(13,34,5,K,C)+c(36,34,5,K,C),
+cabin:p("M8 22h32v20H8z",W,K)+p("M3 24L24 6l21 18z","#4b3a2b",K)+b(20,28,9,14,R)+p("M8 29h12M8 35h12M29 29h11M29 35h11","none",K),
+book:b(9,5,30,38,K,3,C)+p("M24 31c-10-7-7-14-3-14 2 0 3 2 3 3 0-1 1-3 3-3 4 0 7 7-3 14z",R)+p("M14 5v38","none",C),
+map:p("M4 10l13-4 14 4 13-4v32l-13 4-14-4-13 4z",C,K)+p("M17 6v32M31 10v32","none",K,1.500)+p("M8 30c6-10 12 2 18-8s8-2 14-6","none",G,3)+p("M33 27l6 6M39 27l-6 6","none",R,3),
+policy:b(8,5,32,38,C,1,K)+t(24,16,"LIFE",K,11)+p("M13 22h22M13 27h22M13 32h12","none",K)+p("M26 38c3-5 5 2 9-3","none",R),
+key:c(15,17,9,"none",Y)+p("M21 24l17 17M31 34l5-5M35 38l5-5","none",Y,4),
+saw:c(24,24,17,"#c9c5bb",K)+Array.from({length:12},(_,i)=>`<path d="M21 8l5-6 2 6z" fill="${K}" transform="rotate(${i*30} 24 24)"/>`).join("")+c(24,24,5,K),
+light:p("M24 2v6","none",C,3)+b(14,8,20,36,K,4,Y)+c(24,16,5,R)+c(24,26,4.500,"#5a4a20")+c(24,36,4.500,"#26402f")
+};
+EM.letterR=EM.letter.replace(">T<",">R<");EM.letterJ=EM.letter.replace(">T<",">J<");
+const em=n=>`<svg viewBox="0 0 48 48" aria-hidden="true">${EM[n]||""}</svg>`;
+
+/* firs: seeded so the forest is the same on every visit */
+const rnd=s=>()=>(s=(s*16807)%2147483647)/2147483647;
+const fir=(x,y,h)=>{const w=h*.19;let d=`M${x} ${y-h}`,n=6,L="",Rr="";for(let i=1;i<=n;i++){const q=y-h+h*.93*i/n,ww=w*i/n;L+=`L${(x+ww).toFixed(1)} ${q.toFixed(1)}L${(x+ww*.55).toFixed(1)} ${(q-h*.03).toFixed(1)}`;}
+ for(let i=n;i>=1;i--){const q=y-h+h*.93*i/n,ww=w*i/n;Rr+=`L${(x-ww*.55).toFixed(1)} ${(q-h*.03).toFixed(1)}L${(x-ww).toFixed(1)} ${q.toFixed(1)}`;const u=y-h+h*.93*(i-1)/n;Rr+=`L${(x-ww*.3).toFixed(1)} ${(u+h*.02).toFixed(1)}`;}
+ return d+L+`L${x+h*.02} ${y}L${x-h*.02} ${y}`+Rr+"z"};
+const woods=(seed,x0,x1,y,h,gap,fill,dip)=>{const r=rnd(seed);let d="";for(let x=x0;x<x1;x+=gap*(.55+r()*.9))d+=fir(+x.toFixed(1),y+(dip?dip(x):0)+r()*10,h*(.62+r()*.62));return `<path d="${d}" fill="${fill}"/>`};
+
+const HERO=()=>`<svg viewBox="0 0 1600 760" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Twin mountains above fir forest at dusk, with a waterfall and a lit hotel on the cliff">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c6f73"/><stop offset=".55" stop-color="#d79a72"/><stop offset="1" stop-color="#efc592"/></linearGradient>
+<linearGradient id="fall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6ead2"/><stop offset="1" stop-color="#b9c6bd"/></linearGradient>
+<linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9cfa8" stop-opacity="0"/><stop offset="1" stop-color="#e3c39c" stop-opacity=".75"/></linearGradient></defs>
+<rect width="1600" height="760" fill="url(#sky)"/>
+<path d="M300 520L560 235l40 28 34-60 60 44 46 70 58 36 74-74 64-94 44 30 40-42 84 92 60 26 236 229z" fill="#6f7a78"/>
+<path d="M560 235l40 28 34-60 60 44 14 22-30-8-18 34-26-30-22 36-34-28-60 38zM936 185l44 30 40-42 84 92-40-10-22 26-34-44-26 34-30-28-50 44z" fill="#f0dfc4"/>
+<path d="M694 247l46 70 58 36-20 167H620l60-130zM1020 173l84 92 60 26 236 229h-300l-40-190z" fill="#59676a"/>
+<path d="M0 470C200 400 380 470 560 440s360-10 560 10 330-40 480-10v320H0z" fill="#58706a"/>
+${woods(11,-10,1620,505,95,17,"#4a645d")}
+<rect y="400" width="1600" height="150" fill="url(#mist)"/>
+<path d="M1010 470l330-24 260 10v304H960l22-140z" fill="#3a4a45"/><path d="M1010 470l330-24 40 14-300 34-40 190-60 30 22-140z" fill="#52625a"/>
+<path d="M1066 482c18-6 40-6 58-4 10 60 0 130 14 214h-92c14-70 6-140 20-210z" fill="url(#fall)"/><path d="M1080 484c4 70-6 130-8 200M1100 482c6 80 0 130 8 200" stroke="#fff6e2" stroke-width="4" fill="none" opacity=".7"/>
+<g><path d="M1180 470v-62h210v56z" fill="#4c2f22"/><path d="M1168 412l40-44h154l42 44z" fill="#2b1d17"/><path d="M1226 368v-30h22v30zM1318 368v-26h18v26z" fill="#6b4a38"/><path d="M1390 464v-40h90v36z" fill="#40271c"/><path d="M1382 426l24-26h62l24 26z" fill="#2b1d17"/>
+${[1194,1220,1246,1272,1298,1324,1350].map((x,i)=>`<rect x="${x}" y="426" width="13" height="19" fill="${i%3==1?"#8a6238":"#ffd98a"}"/>`).join("")}<rect x="1408" y="434" width="12" height="15" fill="#ffd98a"/><rect x="1440" y="434" width="12" height="15" fill="#ffd98a"/></g>
+${woods(29,1290,1640,560,150,32,"#28403a")}
+${woods(7,-20,1000,640,175,33,"#2c4a43",x=>-60*Math.cos(x/330))}
+<rect y="560" width="1600" height="200" fill="url(#mist)" opacity=".55"/>
+<path d="M1000 700c60-24 170-20 240 0s230 10 380 20v60H900z" fill="#c8b99b"/><path d="M1030 712h120M1190 724h170M960 736h200" stroke="#f7ead0" stroke-width="3"/>
+${woods(43,-40,560,800,310,64,"#12211c",x=>x/9)}${woods(61,1240,1660,800,260,70,"#12211c",x=>(1600-x)/8)}
+<path d="M0 742c300-26 500 10 800 4s500-18 800-2v20H0z" fill="#12211c"/></svg>`;
+
+const ROOM=open=>`<svg viewBox="0 0 1200 520" preserveAspectRatio="xMidYMax slice" role="img" aria-label="${open?"A room of red curtains with a zigzag floor, armchairs, a lamp and a statue":"Closed red curtains"}">
+<defs><linearGradient id="fold" x1="0" x2="1"><stop offset="0" stop-color="#5d0b0f"/><stop offset=".45" stop-color="#c0231f"/><stop offset="1" stop-color="#5d0b0f"/></linearGradient>
+<linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0204" stop-opacity=".7"/><stop offset=".5" stop-color="#1a0204" stop-opacity="0"/></linearGradient></defs>
+${Array.from({length:21},(_,i)=>`<rect x="${i*58-6}" width="60" height="${open?372:520}" fill="url(#fold)"/>`).join("")}<rect width="1200" height="520" fill="url(#sh)"/>
+${open?`<rect y="366" width="1200" height="154" fill="#efe2c4"/>${[0,1,2,3,4,5].map(i=>{const y=372+i*i*4.600+i*6,a=9+i*4.500,w=5+i*3.200,s=34+i*13;let d=`M${600-Math.ceil(640/s)*s} ${y+a}`;for(let k=0;k<Math.ceil(1280/s)+1;k++)d+=`l${s/2} ${-a}l${s/2} ${a}`;return `<path d="${d}" fill="none" stroke="#3b1d14" stroke-width="${w}"/>`}).join("")}
+<g fill="#15100e"><path d="M250 420v-92c0-16 100-16 100 0v44h22v62H228v-62h22z"/><path d="M800 420v-92c0-16 100-16 100 0v44h22v62H778v-62h22z"/><path d="M930 420v-92c0-16 100-16 100 0v44h22v62H908v-62h22z"/></g>
+<path d="M250 372h100v20H250zM800 372h100v20H800zM930 372h100v20H930z" fill="#2c211d"/>
+<g><path d="M596 420V210" stroke="#d9a441" stroke-width="6"/><path d="M566 214l14-44h32l14 44z" fill="#ffe3a0"/><ellipse cx="596" cy="422" rx="26" ry="7" fill="#d9a441"/></g>
+<g fill="#efe6d6"><ellipse cx="1120" cy="222" rx="13" ry="17"/><path d="M1112 238h16l10 14c10 24 4 40-2 58l8 66h-48l6-66c-10-20-10-38 0-58z"/><rect x="1086" y="376" width="68" height="44" fill="#cdbfa6"/></g>`:""}</svg>`;
