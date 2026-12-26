@@ -15,14 +15,14 @@ const read=routes=>pg.evaluate(async routes=>{const out=[],$=s=>document.querySe
   const g=$("#file");let t=g.open?g.textContent:$("#main").textContent;if(location.hash!=="#"+r)t="NOT REACHED";
   if(r==="town")document.querySelectorAll(".spot").forEach(x=>{x.click();t+=$("#place").textContent});
   if(r==="board"&&$('[data-brd="2"]')){$('[data-brd="2"]').click();t+=$("#main").textContent;$('[data-brd="1"]').click()}
-  out.push([r,t])}return out},routes);
+  out.push([r,t.replace(/[‘’]/g,"\u0027")])}return out},routes);
 const sweep=async()=>{const out=[];for(let i=0;i<all.length;i+=60){await fresh();out.push(...await read(all.slice(i,i+60)))}return out};
 const broken=(d,r,t)=>{if(/undefined|NaN|\[object|NOT REACHED/.test(t)){bad++;console.log("BROKEN",d,r)}};
 await fresh();
-for(let d=0;d<30;d++){await fresh();if(d===8)await pg.click('[data-sea="1"]');await pg.click(`#dial [data-set="${d}"]`,{timeout:3000}).catch(()=>{if(d){bad++;console.log("NO DIAL",d)}});
+for(let d=0;d<30;d++){await fresh();await pg.click("#dial summary");await pg.click(`#dial [data-set="${d}"]`,{timeout:3000}).catch(()=>{if(d){bad++;console.log("NO DIAL",d)}});
  for(const[r,t]of await sweep()){broken(d,r,t);for(const[e,re,n]of words)if(e>d&&re.test(t)){bad++;const i=t.search(re);console.log(`LEAK dial ${d} #${r}: ${n} (ep ${e}) …${t.slice(Math.max(0,i-50),i+50).replace(/\s+/g," ")}`)}}
  console.log("done",d)}
-await fresh();await pg.click("[data-hind]");const seen=await sweep();seen.forEach(([r,t])=>broken("hindsight",r,t));
+await fresh();await pg.evaluate(()=>document.querySelector("[data-hind]").click());const seen=await sweep();seen.forEach(([r,t])=>broken("hindsight",r,t));
 if(seen.filter(x=>x[1].includes("Knowing what we know now")).length!==8){bad++;console.log("hindsight missing")}
 await fresh();
 for(const[n,w,h]of[["phone",402,874],["ipad",834,1210],["ipadL",1210,834],["pane",700,900],["small",360,740]]){await pg.setViewportSize({width:w,height:h});

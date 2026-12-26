@@ -230,7 +230,7 @@ const PLACES=[
 ["bookhouse","The Bookhouse",3,930,660,"book",[[3,"The Bookhouse Boys' den: coffee, books and a prisoner."]]],
 ["cemetery","The cemetery",3,190,640,"rose",[[3,"Laura is buried here on Monday 27 February."]]],
 ["motel","Timber Falls Motel",4,150,380,"key",[[4,"The one-armed man in one room, Ben and Catherine in another, Josie in the car park."]]],
-["loghouse","The Log Lady's cabin",5,870,170,"log",[[5,"Tea and cookies, if you're on time."]]],
+["loghouse","The Log Lady's cabin",5,836,170,"log",[[5,"Tea and cookies, if you're on time."]]],
 ["cabinp","Jacques's cabin",5,980,180,"cabin",[[5,"Red drapes, a record on repeat and a caged bird."],[7,"The last place Laura was before the train car."]]],
 ["park","Easter Park",5,560,585,"rose",[[5,"James tells Donna the truth in the gazebo."],[6,"Maddy waits here dressed as Laura."],[7,"Jacoby is attacked here."]]]
 ];
