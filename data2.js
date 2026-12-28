@@ -441,7 +441,7 @@ PLACES.push(
 ["earlecabin","Earle's cabin",21,2060,1010,"knight",[[21,"Leo walks in, and doesn't walk out."],[27,"The Major is held here."]]],
 ["owlcave","Owl Cave",25,1985,700,"cave",[[25,"The symbol, and what was behind it."]]],
 ["grove","Glastonbury Grove",29,2262,940,"ring",[[29,"Twelve sycamores and a pool. The way in."]]],
-["bank","The Savings and Loan",29,1415,1192,"cash",[[29,"Audrey at the vault, a box, and a bomb."]]]
+["bank","The Savings and Loan",29,985,1289,"cash",[[29,"Audrey at the vault, a box, and a bomb."]]]
 );
 
 /* the hindsight switch: notes on season 1 for people who have finished Laura's case (episode 16) */

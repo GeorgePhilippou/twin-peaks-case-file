@@ -85,8 +85,10 @@ const hills=(x,y,n,seed)=>Array.from({length:n},(_,i)=>`<path d="${ring(x,y,(n-i
    and when it rests it is redrawn sharp. Names sit above it at a fixed size and step aside when they would collide. */
 const MW=2400,MH=1800;let cam=null,cave=false,spotId="northern",mapWatch;
 const RANK="northern station rr palmer mill roadhouse sparkwood owlcave grove school hospital bluepine traincarp jacks store bookhouse motel gasfarm cemetery johnson park bank haroldhouse deaddog lakehouse cabinp loghouse earlecabin powerglory deermeadow".split(" ");
+/* long names go on two lines */
+const twoLines=t=>{if(t.length<18)return t;const g=[...t.matchAll(/ /g)].map(m=>m.index).sort((a,b)=>Math.abs(a-t.length*.6)-Math.abs(b-t.length*.6))[0];return t.slice(0,g)+" <br>"+t.slice(g+1)};
 const MAP=()=>{const L=[...PLACES],A=MAPART,part=i=>L.map(p=>i?`<g class="bld" data-p="${p[0]}">${A.parts[p[0]][1]}</g>`:A.parts[p[0]][0]).join("");
-  return `<div class="town"><div class="mapbox" tabindex="0" role="group" aria-label="Map of Twin Peaks. Use the arrow keys to move, plus and minus to zoom"><svg class="art" aria-hidden="true"><defs>${A.defs}</defs><g class="day">${A.under}${part(0)}${A.roads}${A.over}${part(1)}${A.text}</g><g class="cave">${A.cave}</g></svg><div class="spots">${L.sort((a,b)=>a[4]-b[4]).map(p=>`<button class="spot" data-p="${p[0]}" aria-pressed="false">${p[1]}</button>`).join("")}</div><div class="zoom"><button data-z="in" aria-label="Zoom in">+</button><button data-z="out" aria-label="Zoom out">−</button><button data-z="fit" aria-label="Show the whole map"><svg viewBox="0 0 20 20"><path d="M3 5l5-2 5 2 4-2v12l-4 2-5-2-5 2zM8 3v12M13 5v12"/></svg></button><button data-z="full" aria-label="Fill the screen" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/></svg></button></div><p class="hint" role="status"></p></div><div id="place" aria-live="polite"></div></div>`};
+  return `<div class="town"><div class="mapbox" tabindex="0" role="group" aria-label="Map of Twin Peaks. Use the arrow keys to move, plus and minus to zoom"><svg class="art" aria-hidden="true"><defs>${A.defs}</defs><g class="day">${A.under}${part(0)}${A.roads}${A.over}${part(1)}<g class="lettering">${A.text}</g></g><g class="cave">${A.cave}</g></svg><div class="spots">${L.sort((a,b)=>a[4]-b[4]).map(p=>`<button class="spot" data-p="${p[0]}" aria-pressed="false">${twoLines(p[1])}</button>`).join("")}</div><div class="zoom"><button data-z="in" aria-label="Zoom in">+</button><button data-z="out" aria-label="Zoom out">−</button><button data-z="fit" aria-label="Show the whole map"><svg viewBox="0 0 20 20"><path d="M3 5l5-2 5 2 4-2v12l-4 2-5-2-5 2zM8 3v12M13 5v12"/></svg></button><button data-z="full" aria-label="Fill the screen" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/></svg></button></div><p class="hint" role="status"></p></div><div id="place" aria-live="polite"></div></div>`};
 function startMap(){
   const town=$(".town"),box=$(".mapbox"),art=$(".art"),spots=$$(".spot"),xy=Object.fromEntries(PLACES.map(p=>[p[0],p])),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
   let w=0,h=0,min=.3,drawn=null,rest,anim=0,moved_=false;const max=2.6,lim=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -95,12 +97,30 @@ function startMap(){
   const draw=()=>{const mx=w*.35,my=h*.35;drawn={k:cam.k,x:left(),y:top(),mx,my};Object.assign(art.style,{left:-mx+"px",top:-my+"px",width:w+2*mx+"px",height:h+2*my+"px",transformOrigin:`${mx}px ${my}px`,transform:"none",willChange:"auto"});
     art.setAttribute("viewBox",[(-mx-drawn.x)/cam.k,(-my-drawn.y)/cam.k,(w+2*mx)/cam.k,(h+2*my)/cam.k].join(" "));box.classList.toggle("close",cam.k>.8);names()};
   /* names: the chosen place first, then by importance */
-  const px=(p,W)=>{const x=p[3]*cam.k+left();return x<0||x>w?x:lim(x,W/2+8,w-W/2-8)};
-  const names=()=>{const kept=[[w-70,h-212,w,h]];const on=cave?["owlcave","northern","grove"]:null;[...spots].sort((a,b)=>(b.dataset.p===spotId)-(a.dataset.p===spotId)||RANK.indexOf(a.dataset.p)-RANK.indexOf(b.dataset.p)).forEach(b=>{const p=xy[b.dataset.p],W=b._w??=b.offsetWidth,x=px(p,W),y=p[4]*cam.k+top()+5,r=[x-W/2-3,y-2,x+W/2+3,y+30];
-      const ok=(!on||on.includes(p[0]))&&(on||p[0]===spotId||cam.k>.3||RANK.indexOf(p[0])<14)&&kept.every(q=>r[0]>q[2]||r[2]<q[0]||r[1]>q[3]||r[3]<q[1]);b.classList.toggle("off",!ok);b.hidden=!!on&&!on.includes(p[0]);if(ok)kept.push(r)})};
+  /* names. Each may sit below, above or beside its building, but never on another building, name, piece of lettering or
+     the buttons. The chosen place goes first, then by importance. One with no room waits until you zoom in. */
+  const big={},boxOf=(e,x=0,y=0)=>{const r=e.getBBox();return[r.x+x,r.y+y,r.x+r.width+x,r.y+r.height+y]};
+  $$(".bld",art).forEach(g=>big[g.dataset.p]=boxOf(g.firstElementChild,xy[g.dataset.p][3],xy[g.dataset.p][4]));
+  const words=[...$$(".lettering>text",art).map(e=>boxOf(e)),...$$("[data-keep]",art).map(e=>{const t=e.transform.baseVal[0].matrix;return boxOf(e,t.e,t.f)})],homes=$$("[data-h]",art).map(e=>{const[x,y]=e.dataset.h.split(" ");return[e,x-12,y-18,+x+12,+y+1]});let streets=null;
+  const scr=([a,b,c,d],m=0)=>[a*cam.k+left()-m,b*cam.k+top()-m,c*cam.k+left()+m,d*cam.k+top()+m],hits=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
+  /* the cave drawing has its own shapes for three of the places */
+  const carved={grove:[2140,770,2388,1015],northern:[425,512,522,655],owlcave:[1950,640,2020,705]},shape=id=>cave&&carved[id]||big[id];
+  const spotAt=(b,side,sh)=>{const r=scr(shape(b.dataset.p)),W=b._w??=b.offsetWidth,H=b._h??=b.offsetHeight,cx=(r[0]+r[2])/2,cy=(r[1]+r[3])/2;
+    return side==="below"?[cx-W/2+sh*W,r[3]+5]:side==="above"?[cx-W/2+sh*W,r[1]-H-5]:[side==="right"?r[2]+6:r[0]-W-6,cy-H/2+sh*H]};
+  const WAYS=[["below",0],["below",.22],["below",-.22],["right",0],["left",0],["above",0],["below",.4],["below",-.4],["above",.3],["above",-.3],["right",.5],["left",.5],["right",-.5],["left",-.5]];
+  const place=()=>spots.forEach(b=>{const[x,y]=spotAt(b,...b._at||WAYS[0]);b.style.transform=`translate(${x}px,${y}px)`});
+  const names=()=>{const on=cave?["owlcave","northern","grove"]:null,kept=[[w-68,h-206,w,h]],art_=Object.entries(big).map(([id,r])=>[id,scr(r,2)]),text=cave?[]:words.map(r=>scr(r));box.classList.toggle("far",cam.k<.62);
+    if(box._far!==(box._far=cam.k<.62))spots.forEach(b=>b._w=b._h=null);
+    [...spots].sort((a,b)=>(b.dataset.p===spotId)-(a.dataset.p===spotId)||RANK.indexOf(a.dataset.p)-RANK.indexOf(b.dataset.p)).forEach(b=>{const id=b.dataset.p,mine=scr(shape(id)),out=on&&!on.includes(id);b.hidden=!!out;
+      const inView=!out&&mine[2]>8&&mine[0]<w-8&&mine[3]>8&&mine[1]<h-8,tries=b._at?[b._at,...WAYS]:WAYS;
+      const free=soft=>tries.find(([s,sh])=>{const[x,y]=spotAt(b,s,sh),r=[x-3,y-3,x+b._w+3,y+b._h+3];return r[0]>1&&r[1]>1&&r[2]<w-1&&r[3]<h-1&&!kept.some(q=>hits(r,q))&&(on||!art_.some(([o,q])=>o!==id&&hits(r,q)))&&(soft||!text.some(q=>hits(r,q)))});
+      const at=inView&&(free(false)||free(true));if(at){b._at=at;const[x,y]=spotAt(b,...at);kept.push([x-3,y-3,x+b._w+3,y+b._h+3])}b.classList.toggle("off",!at)});
+    /* small houses and street names that would be half covered step aside */
+    const over=kept.slice(1);homes.forEach(([e,...r])=>{const q=scr(r);e.style.display=!cave&&over.some(o=>hits(o,q))?"none":""});
+    if(cam.k>.8){streets??=$$(".names text",art).map(e=>[e,boxOf(e)]);streets.forEach(([e,r])=>{const q=scr(r,-2);e.style.visibility=over.some(o=>hits(o,q))?"hidden":""})}place()};
   const show=()=>{clampCam();const s=cam.k/drawn.k,dx=left()-drawn.x*s,dy=top()-drawn.y*s;
     if(s>1.9||s<.62||dx-drawn.mx*s>0||dy-drawn.my*s>0||dx+(w+drawn.mx)*s<w||dy+(h+drawn.my)*s<h)draw();else{art.style.willChange="transform";art.style.transform=`translate(${dx}px,${dy}px) scale(${s})`}
-    spots.forEach(b=>{const p=xy[b.dataset.p];b.style.transform=`translate(${px(p,b._w??=b.offsetWidth)}px,${p[4]*cam.k+top()+5}px) translateX(-50%)`});clearTimeout(rest);rest=setTimeout(()=>box.isConnected&&draw(),160)};
+    place();clearTimeout(rest);rest=setTimeout(()=>box.isConnected&&draw(),160)};
   const zoomAt=(px,py,k)=>{k=lim(k,min,max);const wx=(px-left())/cam.k,wy=(py-top())/cam.k;cam.k=k;cam.x=wx+(w/2-px)/k;cam.y=wy+(h/2-py)/k;show()};
   const stop=()=>{cancelAnimationFrame(anim);anim=0};
   const fly=(x,y,k)=>{stop();const a={...cam};const to={k:lim(k,min,max)};to.x=lim(x,w/2/to.k,MW-w/2/to.k);to.y=lim(y,h/2/to.k,MH-h/2/to.k);if(calm){Object.assign(cam,to);return show()}
@@ -125,10 +145,10 @@ function startMap(){
   box.addEventListener("keydown",e=>{const d={ArrowLeft:[-90,0],ArrowRight:[90,0],ArrowUp:[0,-90],ArrowDown:[0,90]}[e.key];if(d){e.preventDefault();stop();cam.x+=d[0]/cam.k;cam.y+=d[1]/cam.k;show()}else if(e.key==="+"||e.key==="=")fly(cam.x,cam.y,cam.k*1.6);else if(e.key==="-")fly(cam.x,cam.y,cam.k/1.6)});
   const full=on=>{town.classList.toggle("full",on);document.documentElement.classList.toggle("mapfull",on);const b=$("[data-z=full]");b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",on?"Leave full screen":"Fill the screen")};document.documentElement.classList.remove("mapfull");
   town.addEventListener("keydown",e=>{if(e.key==="Escape"&&town.classList.contains("full"))full(false)});
-  const layer=()=>{box.classList.toggle("incave",cave);$$("[data-cave]").forEach(b=>b.setAttribute("aria-pressed",!!+b.dataset.cave===cave));names()};
+  const layer=()=>{spots.forEach(b=>b._at=null);box.classList.toggle("incave",cave);$$("[data-cave]").forEach(b=>b.setAttribute("aria-pressed",!!+b.dataset.cave===cave));names()};
   $$("[data-cave]").forEach(b=>b.onclick=()=>{cave=!!+b.dataset.cave;if(cave)pick("owlcave");layer()});
   $("#goto").onchange=e=>{const id=e.target.value;if(id){if(cave&&!["owlcave","northern","grove"].includes(id)){cave=false;layer()}pick(id,true)}};
-  mapWatch?.disconnect();mapWatch=new ResizeObserver(()=>box.isConnected?size():mapWatch.disconnect());size(1);mapWatch.observe(box);pick(spotId);layer();document.fonts?.ready.then(()=>{spots.forEach(b=>b._w=null);if(box.isConnected)names()})}
+  mapWatch?.disconnect();mapWatch=new ResizeObserver(()=>box.isConnected?size():mapWatch.disconnect());size(1);mapWatch.observe(box);pick(spotId);layer();document.fonts?.ready.then(()=>{spots.forEach(b=>b._w=b._h=null);if(box.isConnected)names()})}
 
 /* ---------- the board ---------- */
 const spot=(id,s)=>moved[id]||[40+s[0]*212+((s[1]*37+s[0]*23)%34),34+s[1]*200+((s[0]*41)%30)];

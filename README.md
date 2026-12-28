@@ -9,7 +9,7 @@ Companion to seasons 1 and 2, and the film Fire Walk with Me with its deleted sc
 - `data3.js`: the film, stored as episode 30. A third value of 2 on a fact marks a deleted scene. `WEEK` is the day-by-day page, `MISSING` the deleted scenes, `CLASH` where film and series disagree, `AFTER` the extra hindsight notes, and clues whose tenth value is 3 go on the third board.
 - `map.js`: the town map. It is written by `node tools/map.mjs`, so edit that file instead. It stops if a road ends in mid-air, runs through a building or mountain, or passes too close to another. Places are positioned by the two numbers after the episode in `PLACES`.
 - `art.js`: original SVG drawings. `app.js`: views, boards and the map viewer. `style.css`: look.
-- Run: `python3 -m http.server 8947`, then `tests/run.sh`. It opens every page in WebKit and fails on broken text, dead links, script errors or sideways overflow.
+- Run: `python3 -m http.server 8947`, then `tests/run.sh`. It opens every page in WebKit and fails on broken text, dead links, script errors or sideways overflow. `tests/labels.mjs` then checks the map at many zooms: no label may cover a building, another label or the buttons.
 
 Facts were checked against Wikipedia and the Twin Peaks fan wiki. The Diane tapes are original.
 
