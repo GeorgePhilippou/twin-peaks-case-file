@@ -3,7 +3,9 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const nice=h=>h.replace(/'(?=[^<>]*(?:<|$))/g,(q,i,t)=>/[\s(>]/.test(t[i-1]||" ")?"‘":"’");
 const tile=(e,g)=>`<span class="tile"${g?` data-g="${g}"`:""}>${em(e)}</span>`;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem("tp-"+k))??d}catch{return d}},set(k,v){try{localStorage.setItem("tp-"+k,JSON.stringify(v))}catch{}}};
-const LAST=EPS.length-1;
+const LAST=EPS.length-1,FILM=30,TOP=Object.fromEntries(TOPICS.map(t=>[t.id,t]));
+/* which people and clues have an Explained page of their own */
+const PAGE={who:{bob:"bob",little:"arm",onearm:"mike",giant:"fireman",jeffries:"jeffries",major:"briggs",diane:"diane",naido:"diane",sarah:"sarah",audrey:"audrey",laura:"laura",carrie:"laura",cooper:"coopers",double:"coopers",doug:"coopers",tremond:"tremonds",jumping:"tremonds",alice:"tremonds",woodsmen:"woodsmen",experiment:"judy",girl:"sarah",lois:"bluerose"},clue:{judy:"judy",mark:"judy",bluerose:"bluerose",owlring:"ring",corn:"garmonbozia",store:"store",three:"numbers",orb:"fireman",seeds:"doubles",glassbox:"judy",pole:"electricity",horse:"signs",dream:"redroom",cave:"redroom",caller:"jeffries",capsule:"briggs",scratch:"ending",radio:"bomb"}};
 let moved=store.get("board",{}),order=null,lit=null,near=true,view="case",brd=1;
 
 /* ---------- people and clues ---------- */
@@ -18,21 +20,24 @@ const solved=c=>c.closed!==null;
 const ties=id=>{const out={};for(const p of Object.values(PEO))for(const[o,,l]of p.links){
   if(p.id===id)out[o]=l;else if(o===id&&!out[p.id]&&!PEO[id].links.some(k=>k[0]===p.id))out[p.id]=REV[l]||l;}return Object.entries(out)};
 const REV={...REV2,"daughter":"father","son":"father","father":"child","mother":"child","wife":"husband","husband":"wife","boss":"works for them","deputy":"boss","uncle":"nephew","nephew":"uncle","patient":"doctor","tutor":"taught him","employer":"works for him","employs her":"boss","partner":"partner","delivered her":"delivered as a baby","killed by him":"killed them","killed him":"killed by him","hired him":"hired by him","owes him":"is owed money","supplies him":"buys from him","saw him":"seen by her","seen by her":"saw him","admirer":"admired by","in love with him":"admired by her","owner":"pet bird","has a hold on her":"fears him","fears him":"has a hold on her","beaten by him":"beat him","his earlier case":"worked her case","dreamed of him":"seen in a dream","seen in a dream":"dreamed of him","boss and friend":"employs her","ex-boyfriend":"girlfriend","boyfriend":"girlfriend","secret boyfriend":"in love","girlfriend":"boyfriend","recruited her":"recruited","hired her":"hired by her","her boss":"works for him","calls her cousin":"called cousin by","at his cabin":"was at his cabin","was with her":"was with the bird","offers him evidence":"witness","works for him":"employs","blackmailed by her":"blackmails him","with her that night":"with her that night","helping her":"asked for help"};
-const FILM=30,delTag='<span class="del">Deleted scene</span>';
-const loc=n=>n?lab(n).toLowerCase():"the pilot";
+const delTag='<span class="del">Deleted scene</span>';
+const loc=n=>n?lab(n).replace(/^(Episode|The)/,s=>s.toLowerCase()):"the pilot";
 const tape=n=>`<aside class="tape">${em("tape")}<p>${EPS[n].diane}</p><small>Tape to Diane, ${EPS[n].day}</small></aside>`;
 const chipP=(p,l)=>`<a class="chip" href="#who-${p.id}">${em(p.emb)}<span>${name(p)}${l?`<small>${l}</small>`:""}</span></a>`;
+const chipT=k=>`<a class="chip" href="#x-${k}">${em(TOP[k].emb)}<span>${TOP[k].title}</span></a>`;
 const chipC=c=>`<a class="chip" href="#clue-${c.id}">${em(c.emb)}<span>${c.title}</span></a>`;
 
 /* ---------- views ---------- */
 const VIEWS={
 case:["The case",()=>{const s=BESIDE.map(([id,h])=>[PEO[id],latest(h)]),cl=Object.values(CLU);
-return `<section class="hero">${HERO()}<div class="wrap"><h1>Who was Laura Palmer?</h1><p>Every character, clue and episode of the series, the film and its deleted scenes.</p><div class="bar"><a class="btn" href="#episodes">Read the episodes</a><a class="btn quiet" href="#town">See the town</a></div></div></section>
-<section class="band"><div class="wrap two"><div><h2>Where the case stands</h2><p class="state">${STATE[LAST]}</p><div class="behind"><h3>Where that leaves Cooper</h3><p>${COOPER[LAST]}</p></div>
+return `<section class="hero">${HERO()}<div class="wrap"><h1>Who was Laura Palmer?</h1><p>The whole of Twin Peaks, from the atom bomb to the last scream, and how it fits together.</p><div class="bar"><a class="btn" href="#explained">Explain it to me</a><a class="btn quiet" href="#episodes">Read the episodes</a></div></div></section>
+<section class="band"><div class="wrap split"><div><h2>Start with a question</h2><p class="lead">Each has a page of its own, and says how sure we can be.</p></div><ul class="ask2">${["judy","bob","mike","arm","fireman","jeffries","coopers","diane","ring","bomb","audrey","ending"].map(k=>`<li><a href="#x-${k}">${em(TOP[k].emb)}<span>${TOP[k].q}</span></a></li>`).join("")}</ul></div></section>
+<section class="band panel"><div class="wrap"><h2>The whole story in ten steps</h2>${story()}<div class="bar" style="margin-top:34px"><a class="btn quiet" href="#timeline">See the full timeline</a></div></div></section>
+<section class="band"><div class="wrap two"><div><h2>Where it ends</h2><p class="state">${STATE[LAST]}</p>
 <div class="counts"><a href="#board"><b>${cl.length}</b><span>pieces of evidence</span></a><a href="#board"><b>${cl.filter(c=>!solved(c)).length}</b><span>still unexplained</span></a><a href="#people"><b>${PEOPLE.length}</b><span>people on file</span></a></div></div>
-${tape(LAST)}</div></section>
+<div class="behind" style="margin-top:0"><h3>Where that leaves Cooper</h3><p>${COOPER[LAST]}</p></div></div></section>
 <section class="band panel"><div class="wrap split"><h2>Who was close to her</h2><ul class="sus">${s.map(([p,h])=>`<li><a href="#who-${p.id}">${em(p.emb)}<b>${name(p)}</b><em>${h[1]}</em><p>${h[2]}</p></a></li>`).join("")}</ul></div></section>
-<section class="band"><div class="wrap split"><h2>Never answered</h2><ul class="asks">${QUESTIONS.filter(q=>q[2]==null).map(q=>`<li>${q[1]}</li>`).join("")}</ul></div></section>`}],
+<section class="band"><div class="wrap split"><h2>Never answered</h2><ul class="asks">${QUESTIONS.map(q=>`<li><a href="#${q[3]}">${q[1]}</a></li>`).join("")}</ul></div></section>`}],
 
 episodes:["Episodes",()=>{const card=e=>`<a class="ep" href="#ep-${e.n}"><span class="no">${e.label}</span><h3>${e.title}</h3><p>${e.sum}</p></a>`;
 const part=(h,p,a,z)=>`<section class="part"><h2>${h}</h2><p class="lead">${p}</p><div class="eplist">${EPS.slice(a,z+1).map(card).join("")}</div></section>`;
@@ -41,26 +46,55 @@ ${part("Season 1","Eight episodes covering eight days, from the morning Laura is
 ${part("Season 2, part one","Nine episodes, and one more week in town. First shown between 30 September and 1 December 1990.",8,16)}
 ${part("Season 2, part two","Thirteen episodes, first shown between 8 December 1990 and 10 June 1991. The last two went out on one night.",17,29)}
 ${part("The film","A prequel, and in a few scenes a sequel. It came out the year after the series ended. 91 minutes of deleted scenes followed in 2014, and they are included here.",30,30)}
+${part("The Return","Eighteen parts, made 25 years later and all directed by David Lynch. First shown between 21 May and 3 September 2017. Each part starts with what happened in plain words.",31,48)}
 </div>`}],
 
-people:["People",()=>`<div class="wrap band"><h1>People on file</h1><p class="lead" style="margin-top:14px">Everything the series and the film say about them, in the order it comes out.</p><div class="bar"><input id="find" type="search" placeholder="Name, job or actor" aria-label="Search people"><select id="grp" aria-label="Group"><option value="">Everyone</option>${Object.entries(GROUPS).filter(([k])=>Object.values(PEO).some(p=>p.group===k)).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></div><div id="folk"></div></div>`,()=>{
+people:["People",()=>`<div class="wrap band"><h1>People on file</h1><p class="lead" style="margin-top:14px">Everything the series, the film and The Return say about them, in the order it comes out.</p><div class="bar"><input id="find" type="search" placeholder="Name, job or actor" aria-label="Search people"><select id="grp" aria-label="Group"><option value="">Everyone</option>${Object.entries(GROUPS).filter(([k])=>Object.values(PEO).some(p=>p.group===k)).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></div><div id="folk"></div></div>`,()=>{
 const draw=()=>{const q=$("#find").value.trim().toLowerCase(),g=$("#grp").value;
 const L=Object.values(PEO).filter(p=>(!g||p.group===g)&&(name(p)+" "+p.role+" "+p.actor).toLowerCase().includes(q));
 $("#folk").innerHTML=nice(Object.entries(GROUPS).map(([k,v])=>{const l=L.filter(p=>p.group===k);return l.length?`<section class="group"><h2>${v}</h2><div class="folk">${l.map(p=>`<a class="pol" href="#who-${p.id}">${tile(p.emb,k)}<b>${name(p)}</b><span>${p.role}</span></a>`).join("")}</div></section>`:""}).join("")||"<p>Nobody on file matches that yet.</p>")};
 $("#find").oninput=draw;$("#grp").onchange=draw;draw()}],
 
-board:["Evidence",()=>`<div class="wrap" style="padding-top:clamp(34px,4vw,56px)"><h1>The evidence board</h1><div class="bar"><div class="seg" role="group" aria-label="Which board"><button class="btn quiet" data-brd="1" aria-pressed="${brd===1}">Laura’s case</button><button class="btn quiet" data-brd="2" aria-pressed="${brd===2}">Earle and the woods</button><button class="btn quiet" data-brd="3" aria-pressed="${brd===3}">The film</button></div><select id="jump" class="push" aria-label="Go to a card"><option value="">Find a card</option></select><button class="btn quiet" id="zoom"></button><button class="btn quiet" id="tidy">Reset layout</button></div></div>
+board:["Evidence",()=>`<div class="wrap" style="padding-top:clamp(34px,4vw,56px)"><h1>The evidence board</h1><div class="bar"><div class="seg" role="group" aria-label="Which board"><button class="btn quiet" data-brd="1" aria-pressed="${brd===1}">Laura’s case</button><button class="btn quiet" data-brd="2" aria-pressed="${brd===2}">Earle and the woods</button><button class="btn quiet" data-brd="3" aria-pressed="${brd===3}">The film</button><button class="btn quiet" data-brd="4" aria-pressed="${brd===4}">The Return</button></div><select id="jump" class="push" aria-label="Go to a card"><option value="">Find a card</option></select><button class="btn quiet" id="zoom"></button><button class="btn quiet" id="tidy">Reset layout</button></div></div>
 <div class="cork" id="cork" tabindex="0" aria-label="Evidence board, scrolls both ways"><div class="size"><div class="surface"></div></div></div><div id="peek"></div>`,board],
 
-days:["Last days",()=>{const film=(order||"film")==="film",ord=film?"film":order==="learned"?"learned":"happened",L=[...DAYS].sort((a,b)=>a[0]-b[0]);if(ord==="learned")L.sort((a,b)=>a[2]-b[2]||a[0]-b[0]);
-return `<div class="wrap band split"><div><h1>Laura’s last days</h1><p class="lead" style="margin-top:16px">${film?"The film goes through her last week in order. Under each day is how it fits with what the series told us.":"The show tells this out of order, through witnesses who are often lying."}</p><div class="bar"><div class="seg" role="group" aria-label="Order"><button class="btn quiet" data-order="film" aria-pressed="${film}">In the film</button><button class="btn quiet" data-order="happened" aria-pressed="${ord==="happened"}">In the series</button><button class="btn quiet" data-order="learned" aria-pressed="${ord==="learned"}">As we learned it</button></div></div></div><div>${film?week():`
+days:["Laura’s last days",()=>{const film=(order||"film")==="film",ord=film?"film":order==="learned"?"learned":"happened",L=[...DAYS].sort((a,b)=>a[0]-b[0]);if(ord==="learned")L.sort((a,b)=>a[2]-b[2]||a[0]-b[0]);
+return `${when("days")}<div class="wrap band split"><div><h1>Laura’s last days</h1><p class="lead" style="margin-top:16px">${film?"The film goes through her last week in order. Under each day is how it fits with what the series told us.":"The show tells this out of order, through witnesses who are often lying."}</p><div class="bar"><div class="seg" role="group" aria-label="Order"><button class="btn quiet" data-order="film" aria-pressed="${film}">In the film</button><button class="btn quiet" data-order="happened" aria-pressed="${ord==="happened"}">In the series</button><button class="btn quiet" data-order="learned" aria-pressed="${ord==="learned"}">As we learned it</button></div></div></div><div>${film?week():`
 <ol class="days">${L.map(d=>`<li class="${d[3]==="Laura dies"?"death":""}"><time>${d[1]}</time><i></i><div><h3>${d[3]}</h3><p>${d[4]}</p><small>Revealed in ${d[2]?lab(d[2]).toLowerCase():"the pilot"}</small></div></li>`).join("")}</ol>
 <p class="lead">That is as much as the series tells. The film goes back for the missing hours.</p>`}</div></div>`},()=>$$("[data-order]").forEach(b=>b.onclick=()=>{order=b.dataset.order;render(true)})],
 
 town:["The town",()=>`<div class="wrap" style="padding-block:clamp(34px,4vw,56px) 24px"><h1>Twin Peaks, Washington</h1><p class="lead" style="margin:12px 0 0">Population 51,201. Pinch or use the buttons to zoom, and drag to look around.</p><div class="bar mapbar"><select id="goto" aria-label="Find a place"><option value="">Find a place</option>${[...PLACES].sort((a,b)=>a[1].replace(/^The /,"")<b[1].replace(/^The /,"")?-1:1).map(p=>`<option value="${p[0]}">${p[1]}</option>`).join("")}</select><div class="seg" role="group" aria-label="Which map"><button class="btn quiet" data-cave="0">The town</button><button class="btn quiet" data-cave="1">The cave drawing</button></div></div></div>${MAP()}<div class="wrap mapnote"><p>The show never gives one agreed layout. This one follows David Lynch’s own sketch for the land, and the 1991 visitors’ guide for the streets, with a few places moved to fit what happens on screen. The cave drawing is a new version of the one in Owl Cave, laid over the same ground.</p></div>`,()=>startMap()],
 
-dream:["The Lodges",()=>lodges()]
+dream:["The Lodges",()=>lodges()],
+
+/* one page for the whole history, with the last week as its close-up */
+timeline:["Timeline",()=>`${when("timeline")}<div class="wrap band"><h1>The full timeline</h1><p class="lead" style="margin-top:14px">In the order things happened, which is not the order we were told. Events only the books mention are marked.</p>${[...new Set(HISTORY.map(h=>h[0]))].map(k=>`<section class="era"><h2>${k}</h2><ol class="days">${HISTORY.filter(h=>h[0]===k).map(h=>`<li><time>${h[1]}</time><i></i><div><h3><a href="#${h[5]}">${h[2]}</a></h3><p>${h[3]}</p><small>${h[6]?SURE[h[6]]:`Revealed in ${loc(h[4])}`}</small></div></li>`).join("")}</ol></section>`).join("")}</div>`],
+
+explained:["Explained",()=>`<div class="wrap band"><h1>How it all fits together</h1><p class="lead" style="margin-top:14px">Underneath the murder there is one long fight between a few very old powers. Pick any of them to see who they are tied to.</p>${web()}</div>
+${Object.entries(TGROUPS).map(([k,v],i)=>`<section class="band${i%2?"":" panel"}"><div class="wrap split"><div><h2>${v[0]}</h2><p class="lead">${v[1]}</p></div><ul class="topics">${TOPICS.filter(t=>t.group===k).map(t=>`<li><a href="#x-${t.id}">${em(t.emb)}<b>${t.title}</b><p>${t.short}</p></a></li>`).join("")}</ul></div></section>`).join("")}
+<section class="band"><div class="wrap split"><div><h2>What got answered</h2><p class="lead">Every big question the show raised, and how it was left.</p></div><ul class="open">${OPEN.map(q=>`<li data-s="${q[1]}"><small>${{yes:"Answered",half:"Half answered",no:"Never answered"}[q[1]]}</small><b><a href="#${q[3]}">${q[0]}</a></b><p>${q[2]}</p></li>`).join("")}</ul></div></section>`,()=>startWeb()]
 };
+const NAV=["case","explained","episodes","people","board","timeline","town","dream"];
+const when=v=>`<div class="wrap sub"><div class="seg"><a class="btn quiet" href="#timeline" ${v==="timeline"?'aria-current="page"':""}>The full timeline</a><a class="btn quiet" href="#days" ${v==="days"?'aria-current="page"':""}>Laura’s last days</a></div></div>`;
+const story=()=>`<ol class="story">${STORY.map(s=>`<li>${em(TOP[s[3]].emb)}<small>${s[0]}</small><h3><a href="#x-${s[3]}">${s[1]}</a></h3><p>${s[2]}</p></li>`).join("")}</ol>`;
+
+/* ---------- the map of who is tied to whom ---------- */
+let node="judy";
+const NOD=Object.fromEntries(NODES.map(n=>[n[0],n])),nodeHref=n=>`#${n[5]||"x"}-${n[0]}`;
+const web=()=>{const lines=(i,w,h,c)=>`<svg class="${c}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">${EDGES.map(e=>{const[a,b_]=[NOD[e[0]][i],NOD[e[1]][i]];return `<line x1="${a[0]}" y1="${a[1]}" x2="${b_[0]}" y2="${b_[1]}" data-e="${e[0]} ${e[1]}"${e[3]?' class="guess"':""}/>`}).join("")}</svg>`;
+  return `<div class="web"><div class="net">${lines(3,1000,660,"wide")}${lines(4,400,770,"tall")}${NODES.map(n=>`<button class="node" data-n="${n[0]}" style="--x:${n[3][0]/10}%;--y:${n[3][1]/6.6}%;--tx:${n[4][0]/4}%;--ty:${n[4][1]/7.7}%">${em(n[1])}<span>${n[2]}</span></button>`).join("")}</div><div class="tie" id="tie" aria-live="polite"></div></div>`};
+const startWeb=()=>{const pick=id=>{node=id;const on=new Set([id]),n=NOD[id],mine=EDGES.filter(e=>e[0]===id||e[1]===id);mine.forEach(e=>e.slice(0,2).forEach(x=>on.add(x)));$$(".node").forEach(b_=>{b_.classList.toggle("on",on.has(b_.dataset.n));b_.setAttribute("aria-pressed",b_.dataset.n===id)});$$(".net line").forEach(l=>l.classList.toggle("on",l.dataset.e.split(" ").includes(id)));
+  $("#tie").innerHTML=nice(`<h2>${n[2]}</h2><a class="btn" href="${nodeHref(n)}">${n[5]?"Open the file":"Read the full page"}</a><ul class="plain">${mine.map(e=>{const o=NOD[e[0]===id?e[1]:e[0]];return `<li><b>${o[2]}</b>${e[2]}${e[3]?"<small>A reading, not confirmed</small>":""}</li>`}).join("")}</ul>`)};$$(".node").forEach(b_=>b_.onclick=()=>pick(b_.dataset.n));pick(node)};
+
+/* ---------- an Explained page ---------- */
+const topic=id=>{const t=TOP[id],i=TOPICS.indexOf(t),nx=TOPICS[(i+1)%TOPICS.length],cl=Object.keys(PAGE.clue).filter(k=>PAGE.clue[k]===id&&CLU[k]).map(k=>chipC(CLU[k]));
+return `<article class="topic"><div class="eptop"><div class="wrap"><a class="back" href="#explained">Explained</a><div class="tophead"><div><h1>${t.title}</h1><p class="sum">${t.short}</p></div>${tile(t.emb)}</div></div></div>
+${t.stages?`<div class="band panel"><div class="wrap"><h2>${t.stagesT}</h2><ol class="stages n${t.stages.length}">${t.stages.map(s=>`<li>${tile(s[3])}<h3>${s[1]}</h3><p>${s[2]}</p><small><a href="#ep-${s[0]}">${lab(s[0])}</a></small></li>`).join("")}</ol></div></div>`:""}
+<div class="wrap band two"><div class="prose auto">${t.body.map(([h,p])=>`<h2>${h}</h2>${p.map(x=>`<p>${x}</p>`).join("")}`).join("")}</div>
+<aside class="sure"><h2>How sure are we?</h2>${Object.entries(SURE).map(([k,v])=>{const l=t.sure.filter(s=>s[0]===k);return l.length?`<section data-k="${k}"><h3>${v}</h3><ul>${l.map(s=>`<li>${s[1]}</li>`).join("")}</ul></section>`:""}).join("")}</aside></div>
+<div class="band panel"><div class="wrap"><h2>People</h2><div class="chips">${t.who.map(w=>chipP(PEO[w])).join("")}</div>${cl.length?`<h2 style="margin-top:44px">Evidence</h2><div class="chips">${cl.join("")}</div>`:""}
+<h2 style="margin-top:44px">Where to watch it</h2><div class="watch">${t.eps.map(e=>`<a href="#ep-${e}"><b>${lab(e)}</b><span>${EPS[e].title}</span></a>`).join("")}</div></div></div>
+<div class="wrap band"><h2>Read next</h2><div class="chips">${t.see.map(chipT).join("")}</div></div><div class="wrap pager"><a class="btn quiet" href="#explained">Back to Explained</a><a class="btn" href="#x-${nx.id}">Next: ${nx.title}</a></div></article>`};
 
 const dreams=()=>`<div class="dreams">${DREAM.map(d=>{const f=d[2];return `<article><div><h3>${d[0]}</h3><p>${d[1]}</p></div><div>${f.length?f.map(x=>`<p><b>${lab(x[0])}.</b> ${x[1]}</p>`).join(""):'<p class="un">Never explained.</p>'}</div></article>`}).join("")}</div>`;
 const lodges=()=>`<div class="lodge"><div class="room">${ROOM(true)}</div><div class="wrap band"><h1>The White Lodge and the Black</h1><p class="lead" style="margin-top:14px">What anyone has said about them, and who said it.</p><ol class="log dark">${LODGE.map(x=>`<li><span>${lab(x[0])}</span><div><b>${x[1]}</b>${x[2]}</div></li>`).join("")}</ol>
@@ -70,13 +104,14 @@ const week=()=>WEEK.map(([d,note,ev,ser])=>`<section class="day"><h2>${d}</h2>${
 /* the film has a page of its own shape: five parts, the deleted scenes, and where it disagrees with the series */
 const filmParts=()=>`<div class="wrap band split"><div><h2>The deleted scenes</h2><p class="lead">Released in 2014 as The Missing Pieces. They were cut from the film, so treat them as footnotes to it. Anything taken from one is labelled across the site.</p></div><ul class="plain cuts">${MISSING.map(x=>`<li><small>${x[2]}</small><b>${x[0]}</b>${x[1]}</li>`).join("")}</ul></div>
 <div class="band panel"><div class="wrap split"><div><h2>Where film and series disagree</h2><p class="lead">Neither is corrected here to suit the other.</p></div><div class="clash">${CLASH.map(x=>`<section><h3>${x[0]}</h3><div><p><b>Series</b>${x[1]}</p><p><b>Film</b>${x[2]}</p></div></section>`).join("")}</div></div></div>`;
-const episode=n=>{const fm=n===FILM,e=EPS[n],cl=Object.values(CLU).filter(c=>c.found===n),up=Object.values(CLU).filter(c=>c.found<n&&c.facts.some(f=>f[0]===n)),pe=Object.values(PEO).filter(p=>p.first===n);
-return `<article><div class="eptop"><svg viewBox="0 0 1600 420" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">${woods(61+n,1010,1640,360,150,34,"#22362d")}${woods(90+n,1090,1660,440,250,44,"#0c1311")}</svg><div class="wrap"><h1>${e.title}</h1><p class="sum">${e.sum}</p><dl class="facts">${[...(fm?[]:[["Episode",n||"Pilot"]]),["In the story",e.day],["First shown",e.air],["Written by",e.by],["Directed by",e.dir]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>${fm?`<div class="bar"><a class="btn" href="#days">Laura’s last week, day by day</a></div>`:""}</div></div>
+const episode=n=>{const fm=n===FILM,own=n>=FILM,e=EPS[n],cl=Object.values(CLU).filter(c=>c.found===n),up=Object.values(CLU).filter(c=>c.found<n&&c.facts.some(f=>f[0]===n)),pe=Object.values(PEO).filter(p=>p.first===n);
+return `<article><div class="eptop"><svg viewBox="0 0 1600 420" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">${woods(61+n,1010,1640,360,150,34,"#22362d")}${woods(90+n,1090,1660,440,250,44,"#0c1311")}</svg><div class="wrap"><h1>${e.title}</h1><p class="sum">${e.sum}</p><dl class="facts">${[...(fm?[]:[n>FILM?["Part",n-30]:["Episode",n||"Pilot"]]),["In the story",e.day],["First shown",e.air],["Written by",e.by],["Directed by",e.dir]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>${fm?`<div class="bar"><a class="btn" href="#days">Laura’s last week, day by day</a></div>`:""}</div></div>
+${e.plain?`<div class="band panel"><div class="wrap split"><h2>In plain words</h2><div class="auto"><p class="state" style="margin:0">${e.plain}</p>${e.topics?.length?`<div class="chips" style="margin-top:28px">${e.topics.map(chipT).join("")}</div>`:""}</div></div></div>`:""}
 ${n<8?`<div class="band panel"><div class="wrap split"><h2>Knowing how it ends</h2><ul class="plain">${HIND.ep[n].map(x=>`<li>${x}</li>`).join("")}${AFTER.ep[n].map(x=>`<li><small>From the film</small>${x}</li>`).join("")}</ul></div></div>`:""}
-<div class="wrap band beats">${(fm?Object.keys(e.beats).map(k=>[k,k]):Object.entries(THREADS)).filter(([k])=>e.beats[k]?.length).map(([k,v])=>`<section><h3>${v}</h3><ul>${e.beats[k].map(x=>`<li>${x}</li>`).join("")}</ul></section>`).join("")}</div>
+<div class="wrap band beats auto">${(own?Object.keys(e.beats).map(k=>[k,k]):Object.entries(THREADS)).filter(([k])=>e.beats[k]?.length).map(([k,v])=>`<section><h3>${v}</h3><ul>${e.beats[k].map(x=>`<li>${x}</li>`).join("")}</ul></section>`).join("")}</div>
 ${fm?filmParts():""}
 <div class="band panel"><div class="wrap">${[["New evidence",cl.map(chipC)],["Evidence that moved on",up.map(chipC)],[n?"New faces":"Who we meet",pe.map(p=>chipP(p))]].filter(x=>x[1].length).map(([h,l],i)=>`<h2${i?' style="margin-top:44px"':""}>${h}</h2><div class="chips">${l.join("")}</div>`).join("")}</div></div>
-<div class="wrap band two"><div><h2>Worth watching for</h2><ul class="plain">${e.watch.map(x=>`<li>${x}</li>`).join("")}</ul>${e.later.length?`<h2 style="margin-top:48px">What it sets up</h2><ul class="log dark">${e.later.map(x=>`<li><span>${lab(x[0])}</span><div>${x[1]}</div></li>`).join("")}</ul>`:""}</div><div>${tape(n)}<div class="behind"><h3>Where the case stands after this</h3><p>${STATE[n]}</p></div>${COOPER[n]?`<div class="behind"><h3>What Cooper knows</h3><p>${COOPER[n]}</p></div>`:""}</div></div>
+<div class="wrap band two"><div><h2>Worth watching for</h2><ul class="plain">${e.watch.map(x=>`<li>${x}</li>`).join("")}</ul>${e.later.length?`<h2 style="margin-top:48px">What it sets up</h2><ul class="log dark">${e.later.map(x=>`<li><span>${lab(x[0])}</span><div>${x[1]}</div></li>`).join("")}</ul>`:""}</div><div>${e.diane?tape(n):""}${STATE[n]?`<div class="behind"${e.diane?"":' style="margin-top:0"'}><h3>Where the case stands after this</h3><p>${STATE[n]}</p></div>`:""}${COOPER[n]?`<div class="behind"><h3>What Cooper knows</h3><p>${COOPER[n]}</p></div>`:""}</div></div>
 <div class="wrap pager">${n?`<a class="btn quiet" href="#ep-${n-1}">Back to ${n>1?lab(n-1).toLowerCase():"the pilot"}</a>`:"<span></span>"}${n<LAST?`<a class="btn" href="#ep-${n+1}">On to ${lab(n+1).toLowerCase()}</a>`:'<a class="btn" href="#board">See the evidence board</a>'}</div></article>`};
 
 const ring=(x,y,q,seed,sq)=>{const r=rnd(seed),a=[r()*6,r()*6,r()*6];let d="";for(let i=0;i<=40;i++){const t=i/40*Math.PI*2,k=q*(1+.13*Math.sin(2*t+a[0])+.08*Math.sin(3*t+a[1])+.05*Math.sin(5*t+a[2]));d+=(i?"L":"M")+(x+k*Math.cos(t)*1.5).toFixed(0)+" "+(y+k*Math.sin(t)*sq).toFixed(0)}return d+"z"};
@@ -153,8 +188,8 @@ function startMap(){
 /* ---------- the board ---------- */
 const spot=(id,s)=>moved[id]||[40+s[0]*212+((s[1]*37+s[0]*23)%34),34+s[1]*200+((s[0]*41)%30)];
 function board(){
-  const two=brd>1,pk=["p-","q-","f-"][brd-1],home=["p-laura","q-earle","f-laura"][brd-1];
-  const S=$(".surface"),cork=$("#cork"),cl=Object.values(CLU).filter(c=>c.set===brd),pp=[PINNED,PINNED2,PINNED3][brd-1],pos={},edges=[];
+  const two=brd>1,pk=["p-","q-","f-","r-"][brd-1],home=["p-laura","q-earle","f-laura","r-double"][brd-1];
+  const S=$(".surface"),cork=$("#cork"),cl=Object.values(CLU).filter(c=>c.set===brd),pp=[PINNED,PINNED2,PINNED3,PINNED4][brd-1],pos={},edges=[];
   cl.forEach(c=>pos["c-"+c.id]=spot("c-"+c.id,c.slot));pp.forEach(([id,s])=>pos[pk+id]=spot(pk+id,s));
   cl.forEach(c=>c.people.forEach(([id,,l])=>{if(pos[pk+id])edges.push(["c-"+c.id,pk+id,l])}));
   S.innerHTML=nice(`<svg></svg>`+cl.map(c=>`<button class="pin" data-k="c-${c.id}">${tile(c.emb)}<b>${c.title}</b><span class="st ${solved(c)?"ok":""}">${solved(c)?"Explained":"Open"}</span></button>`).join("")+pp.map(([id])=>`<button class="pin who" data-k="${pk}${id}">${tile(PEO[id].emb,PEO[id].group)}<b>${name(PEO[id])}</b></button>`).join(""));
@@ -166,7 +201,7 @@ function board(){
   const strings=()=>{const mid=k=>[pos[k][0]+82,pos[k][1]+2];$("svg",S).innerHTML=edges.map(([a,b_,l])=>{const[x,y]=mid(a),[u,v]=mid(b_),on=lit&&(a===lit||b_===lit)?" lit":"",sag=Math.hypot(u-x,v-y)*.07;return `<path class="str${on}" d="M${x} ${y}Q${(x+u)/2} ${(y+v)/2+sag} ${u} ${v}"/><text class="${on}" x="${(x+u)/2}" y="${(y+v)/2+sag/2-6}">${l}</text>`}).join("")};
   const place=()=>{const z=scale();S.style.transform=`scale(${z})`;Object.assign($(".size").style,{width:W*z+"px",height:H*z+"px"});cork.style.height=near?"":Math.min(innerHeight*.8,H*z+24)+"px";for(const k in pins){pins[k].style.left=pos[k][0]+"px";pins[k].style.top=pos[k][1]+"px"}strings()};
   const peek=()=>{const k=lit,el=$("#peek");if(!k||!pins[k]){el.innerHTML="<div class='wrap'><h3>Pick a card</h3><p>Its strings light up and its story appears here. With a mouse you can drag cards around.</p></div>";return}
-    const id=k.slice(2);if(k[0]==="c"){const c=CLU[id];el.innerHTML=nice(`<div class="wrap"><h3>${c.title}</h3><p>${latest(c.facts)[1]}</p><a class="btn" href="#clue-${id}">Open the full record</a></div>`)}else{const p=PEO[id];el.innerHTML=nice(`<div class="wrap"><h3>${name(p)}</h3><p>${upTo(p.facts).at(-1)?.[1]||p.role}</p><a class="btn" href="#who-${id}">Open the file</a></div>`)}};
+    const id=k.slice(2);if(k[0]==="c"){const c=CLU[id];el.innerHTML=nice(`<div class="wrap"><h3>${c.title}</h3><p>${latest(c.facts)[1]}</p><a class="btn" href="#clue-${id}">Open the full record</a></div>`)}else{const p=PEO[id];el.innerHTML=nice(`<div class="wrap"><h3>${name(p)}</h3><p>${latest(p.facts)?.[1]||p.role}</p><a class="btn" href="#who-${id}">Open the file</a></div>`)}};
   const light=k=>{lit=lit===k?null:k;S.classList.toggle("focus",!!lit);const on=new Set([lit]);edges.forEach(([a,b_])=>{if(a===lit)on.add(b_);if(b_===lit)on.add(a)});for(const q in pins){pins[q].classList.toggle("lit",on.has(q));pins[q].setAttribute("aria-pressed",q===lit)}strings();peek()};
   const go=k=>{const z=scale();cork.scrollTo({left:(pos[k][0]+82)*z-cork.clientWidth/2,top:(pos[k][1]+80)*z-cork.clientHeight/2})};
   for(const k in pins){const b_=pins[k];let d=null,drag=false;
@@ -183,27 +218,61 @@ function board(){
 
 /* ---------- folders ---------- */
 const dlg=$("#file");
-const rec=fs=>`<ol class="log">${fs.map(f=>`<li><span>${lab(f[0])}</span><div>${f[3]?`<em>Cooper learns it in ${loc(f[3])}</em>`:f[2]===2?"<em>Deleted scene</em>":f[2]?"<em>Secret</em>":""}${f[1]}</div></li>`).join("")}</ol>`;
-const look=(k,id)=>(HIND[k][id]?`<div class="behind"><h3>In hindsight</h3><p>${HIND[k][id]}</p></div>`:"")+(AFTER[k][id]?`<div class="behind"><h3>After the film</h3><p>${AFTER[k][id]}</p></div>`:"");
+const rec=fs=>`<ol class="log">${fs.map(f=>`<li><span>${f[2]===3?"The books":lab(f[0])}</span><div>${f[3]?`<em>Cooper learns it in ${loc(f[3])}</em>`:f[2]===2?"<em>Deleted scene</em>":f[2]===3?"":f[2]?"<em>Secret</em>":""}${f[1]}</div></li>`).join("")}</ol>`;
+const look=(k,id)=>(HIND[k][id]?`<div class="behind"><h3>In hindsight</h3><p>${HIND[k][id]}</p></div>`:"")+(AFTER[k][id]?`<div class="behind"><h3>After the film</h3><p>${AFTER[k][id]}</p></div>`:"")+(RETN[k][id]?`<div class="behind"><h3>After The Return</h3><p>${RETN[k][id]}</p></div>`:"");
+const more=(k,id)=>PAGE[k][id]?`<p style="margin-top:20px"><a class="btn" href="#x-${PAGE[k][id]}">Explained: ${TOP[PAGE[k][id]].title}</a></p>`:"";
 const folder={who(id){const p=PEO[id];const t=ties(id),c=Object.values(CLU).filter(c=>c.people.some(x=>x[0]===id));
-return `${tile(p.emb,p.group)}<div class="in"><h2 id="file-title">${name(p)}</h2><p class="role">${p.role}.</p>${p.actor?`<p class="meta">Played by ${p.actor}</p>`:""}${look("who",id)}<h3>What we know</h3>${rec(p.facts)}${t.length?`<h3>Connections</h3><div class="links">${t.map(([o,l])=>chipP(PEO[o],l[0].toUpperCase()+l.slice(1))).join("")}</div>`:""}${c.length?`<h3>Evidence</h3><div class="chips">${c.map(chipC).join("")}</div>`:""}</div>`},
+return `${tile(p.emb,p.group)}<div class="in"><h2 id="file-title">${name(p)}</h2><p class="role">${p.role}.</p>${p.actor?`<p class="meta">Played by ${p.actor}</p>`:""}${more("who",id)}${look("who",id)}<h3>What we know</h3>${rec(p.facts)}${t.length?`<h3>Connections</h3><div class="links">${t.map(([o,l])=>chipP(PEO[o],l[0].toUpperCase()+l.slice(1))).join("")}</div>`:""}${c.length?`<h3>Evidence</h3><div class="chips">${c.map(chipC).join("")}</div>`:""}</div>`},
 clue(id){const c=CLU[id];const pp=c.people;
-return `${tile(c.emb)}<div class="in"><h2 id="file-title">${c.title}</h2><p class="role">${solved(c)?`Explained by ${c.closed?lab(c.closed).toLowerCase():"the pilot"}.`:"Still open."}</p><p class="meta">Found: ${c.where}</p>${look("clue",id)}<h3>What we know</h3>${rec(c.facts)}${pp.length?`<h3>Points to</h3><div class="links">${pp.map(([o,,l])=>chipP(PEO[o],l[0].toUpperCase()+l.slice(1))).join("")}</div>`:""}</div>`}};
+return `${tile(c.emb)}<div class="in"><h2 id="file-title">${c.title}</h2><p class="role">${solved(c)?`Explained by ${c.closed?lab(c.closed).toLowerCase():"the pilot"}.`:"Still open."}</p><p class="meta">Found: ${c.where}</p>${more("clue",id)}${look("clue",id)}<h3>What we know</h3>${rec(c.facts)}${pp.length?`<h3>Points to</h3><div class="links">${pp.map(([o,,l])=>chipP(PEO[o],l[0].toUpperCase()+l.slice(1))).join("")}</div>`:""}</div>`}};
 const openFile=(kind,id)=>{dlg.innerHTML=nice(`<div class="sheet"><button class="btn x" id="shut">Close</button>${folder[kind](id)}</div>`);if(!dlg.open)dlg.showModal();dlg.scrollTop=0;$("#shut").onclick=()=>dlg.close()};
 dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
 dlg.onclose=()=>{if(/^#(who|clue)-/.test(location.hash))history.replaceState(null,"","#"+base)};
 
 /* ---------- routing ---------- */
 let base="case";
-const nav=()=>$("#nav").innerHTML=Object.entries(VIEWS).map(([k,v])=>`<a href="#${k}" ${k===view?'aria-current="page"':""}>${v[0]}</a>`).join("");
+const nav=()=>$("#nav").innerHTML=NAV.map(k=>`<a href="#${k}" ${k===view||k==="timeline"&&view==="days"?'aria-current="page"':""}>${VIEWS[k][0]}</a>`).join("");
 const epOf=h=>{const m=/^ep-(\d{1,2})$/.exec(h);return m&&+m[1]<=LAST?m:null};
-function render(stay){const m=epOf(base),y=scrollY;
+const topOf=h=>/^x-/.test(h)&&TOP[h.slice(2)]?h.slice(2):null;
+function render(stay){const m=epOf(base),x=topOf(base),y=scrollY;
   if(m){view="episodes";const n=+m[1];$("#main").innerHTML=nice(episode(n))}
+  else if(x){view="explained";$("#main").innerHTML=nice(topic(x))}
   else{view=VIEWS[base]?base:"case";$("#main").innerHTML=nice(VIEWS[view][1]());VIEWS[view][2]?.()}
-  nav();const a=$("#nav [aria-current]");if(a)$("#nav").scrollLeft=a.offsetLeft-60;scrollTo(0,stay?y:0)}
+  weave();document.title=(m?EPS[+m[1]].title+", ":x?TOP[x].title+", ":view==="case"?"":VIEWS[view][0]+", ")+"Twin Peaks case file";nav();const a=$("#nav [aria-current]");if(a)$("#nav").scrollLeft=a.offsetLeft-60;scrollTo(0,stay?y:0)}
 let shown=null;
 function route(){const h=location.hash.slice(1),m=/^(who|clue)-([a-z]+)$/.exec(h);
   if(m&&(m[1]==="who"?PEO:CLU)[m[2]]){if(shown===null){render();shown=base}openFile(m[1],m[2]);return}
-  if(dlg.open)dlg.close();base=epOf(h)||VIEWS[h]?h:"case";shown=base;render()}
+  if(dlg.open)dlg.close();base=epOf(h)||topOf(h)||VIEWS[h]?h:"case";shown=base;render()}
+
+/* ---------- links in the text: the first time a page mentions somebody, the name leads to their page ---------- */
+const WORDS=[];
+{const T=(s,h)=>s.split("|").forEach(w=>WORDS.push([w,h]));
+for(const[k,s]of Object.entries({judy:"Judy|Jowday",fireman:"the Fireman|The Fireman|the Giant",bob:"BOB",arm:"the arm|The arm|the small man|The small man",woodsmen:"Woodsmen|Woodsman",tremonds:"Mrs Tremond|Mrs Chalfont|Chalfont",jeffries:"Phillip Jeffries|Jeffries",briggs:"Major Briggs|the Major|The Major",redroom:"the red room|The red room|Black Lodge|White Lodge|the Lodge",store:"convenience store",ring:"the green ring|green ring",garmonbozia:"garmonbozia|pain and sorrow|creamed corn",bluerose:"blue rose",bomb:"atom bomb",electricity:"electricity",doubles:"tulpa"}))T(s,"x-"+k);
+for(const[k,s]of Object.entries({laura:"Laura Palmer|Laura",cooper:"Dale Cooper|Cooper",leland:"Leland Palmer|Leland",sarah:"Sarah Palmer|Sarah",audrey:"Audrey Horne|Audrey",maddy:"Maddy",donna:"Donna",james:"James",bobby:"Bobby",shelly:"Shelly",norma:"Norma",ed:"Big Ed|Ed",nadine:"Nadine",ben:"Ben Horne|Ben",jerry:"Jerry",hawk:"Hawk",andy:"Andy",lucy:"Lucy",albert:"Albert Rosenfield|Albert",cole:"Gordon Cole|Cole",truman:"Harry Truman|Sheriff Truman|Truman|Harry",log:"The Log Lady|the Log Lady|Log Lady",annie:"Annie Blackburn|Annie",earle:"Windom Earle|Earle",teresa:"Teresa Banks|Teresa",ronette:"Ronette",harold:"Harold Smith|Harold",jacques:"Jacques",leo:"Leo",josie:"Josie",catherine:"Catherine",pete:"Pete",carl:"Carl Rodd",desmond:"Chester Desmond|Desmond",lil:"Lil",mike:"Mike Nelson",jacoby:"Jacoby",hayward:"Doc Hayward",denise:"Denise Bryson",hank:"Hank",jean:"Jean Renault",caroline:"Caroline"}))T(s,"who-"+k);}
+/* these names meant somebody else, or nobody, before the film */
+const LATER=[];
+{const T=(s,h)=>s.split("|").forEach(w=>LATER.push([w,h]));T("Mike","x-mike");T("Diane","x-diane");for(const[k,s]of Object.entries({double:"the double|The double",doug:"Dougie Jones|Dougie",janey:"Janey-E",sonnyjim:"Sonny Jim",bushnell:"Bushnell Mullins",mitchum:"the Mitchums|The Mitchums|the Mitchum brothers",sinclair:"Tony Sinclair",todd:"Duncan Todd",ike:"Ike the Spike",jade:"Jade",tammy:"Tammy Preston|Tammy",frank:"Frank Truman",chad:"Chad",wally:"Wally",naido:"Naido",dido:"Señorita Dido",experiment:"white figure|White figure",freddie:"Freddie",richard:"Richard Horne",sylvia:"Sylvia",charlie:"Charlie",beverly:"Beverly",red:"Red",becky:"Becky",steven:"Steven",miriam:"Miriam",hastings:"William Hastings|Hastings",ruth:"Ruth Davenport|Ruth",sam:"Sam Colby|Tracey",ray:"Ray",darya:"Darya",hutch:"Hutch and Chantal|Chantal",lois:"Lois Duffy",carrie:"Carrie Page|Carrie",alice:"Alice Tremond"}))T(s,"who-"+k);}
+const finder=L=>[Object.fromEntries(L),new RegExp("(?<![\\w-])("+L.map(w=>w[0]).sort((a,b)=>b.length-a.length).join("|")+")(?![\\w-])","g")];
+const EARLY=finder(WORDS),FULL=finder([...LATER,...WORDS]);
+function weave(){const m=epOf(base),[map,re]=m&&+m[1]<FILM?EARLY:FULL,done=new Set([base]);
+  $$(".auto").forEach(box=>{const w=document.createTreeWalker(box,NodeFilter.SHOW_TEXT,n=>n.parentElement.closest("a,h1,h2,h3,button")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT),L=[];while(w.nextNode())L.push(w.currentNode);
+    L.forEach(n=>{const s=n.data;let at=0,out=null;for(const f of s.matchAll(re)){const h=map[f[0]];if(done.has(h))continue;done.add(h);out??=document.createDocumentFragment();out.append(s.slice(at,f.index));const a=document.createElement("a");a.href="#"+h;a.className="ref";a.textContent=f[0];out.append(a);at=f.index+f[0].length}if(out){out.append(s.slice(at));n.replaceWith(out)}})})}
+
+/* ---------- search ---------- */
+const box=$("#search"),plain=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g,"");let index;
+const build=()=>[...TOPICS.map(t=>["Explained",t.title,t.q,"x-"+t.id,t.emb,[t.short,...t.body.flatMap(b=>[b[0],...b[1]]),...t.sure.map(s=>s[1])],t.id==="jeffries"?"jeffrey jeffreys phillip philip":t.id==="arm"?"man from another place small man dwarf evolution tree":t.id==="mike"?"one armed man gerard":t.id==="coopers"?"mr c doppelganger evil cooper bad cooper":t.id==="fireman"?"giant":""]),
+  ...Object.values(PEO).map(p=>["Person",name(p),p.role,"who-"+p.id,p.emb,p.facts.map(f=>f[1]),p.actor+" "+p.names.map(n=>n[1]).join(" ")]),
+  ...EPS.map(e=>["Episode",(e.n===FILM?"":e.label+": ")+e.title,e.sum,"ep-"+e.n,null,[e.plain||"",...Object.values(e.beats).flat(),...e.watch],"season "+(e.n<8?1:e.n<30?2:3)]),
+  ...Object.values(CLU).map(c=>["Evidence",c.title,latest(c.facts)[1],"clue-"+c.id,c.emb,c.facts.map(f=>f[1]),""]),
+  ...PLACES.map(p=>["Place",p[1],p[6][0][1],"town",p[5],p[6].map(f=>f[1]),"",p[0]])].map(r=>({kind:r[0],title:r[1],sub:r[2],h:r[3],emb:r[4],place:r[7],a:plain(r[1]),k:plain(r[6]),z:plain(r[5].join(" "))}));
+const near1=(a,b)=>{if(Math.abs(a.length-b.length)>2)return 9;let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=q}return p.at(-1)};
+const seek=q=>{index??=build();const w=plain(q).split(/[^a-z0-9]+/).filter(x=>x&&!/^(who|what|where|when|why|how|is|are|the|a|an|of|does|did|do|was|s)$/.test(x));if(!w.length)return[];
+  const score=(r,loose)=>{let s=0;for(const x of w){const T=r.a.split(/[^a-z0-9]+/),K=r.k.split(/[^a-z0-9]+/);const v=T.includes(x)?12:T.some(t=>t.startsWith(x))?9:K.some(t=>t.startsWith(x))?8:r.a.includes(x)?5:new RegExp("\\b"+x).test(r.z)?2:loose&&x.length>3&&[...T,...K].some(t=>near1(t,x)<=(x.length>5?2:1))?4:0;if(!v)return 0;s+=v}return s+(r.kind==="Explained"?3:r.kind==="Person"?1:0)};
+  let L=index.map(r=>[score(r),r]).filter(x=>x[0]);if(!L.some(x=>x[0]>=8))L=index.map(r=>[score(r,1),r]).filter(x=>x[0]);return L.sort((a,b)=>b[0]-a[0]).slice(0,30).map(x=>x[1])};
+const openSearch=()=>{box.innerHTML='<div class="find"><input type="search" id="q" placeholder="A name, place or clue" aria-label="Search everything" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn quiet" id="noq">Close</button></div><div id="hits" aria-live="polite"></div>';box.showModal();const q=$("#q"),hits=$("#hits");
+  const draw=()=>{const L=seek(q.value);hits.innerHTML=nice(L.length?`<ul>${L.map(r=>`<li><a href="#${r.h}"${r.place?` data-place="${r.place}"`:""}>${r.emb?em(r.emb):'<svg viewBox="0 0 48 48" aria-hidden="true">'+EM.film+"</svg>"}<span><small>${r.kind}</small><b>${r.title}</b><em>${r.sub}</em></span></a></li>`).join("")}</ul>`:q.value.trim()?"<p>Nothing on file under that. Try a name or a place.</p>":`<h2>Try one of these</h2><div class="chips">${["judy","arm","mike","bob","jeffries","coopers","ring","ending"].map(chipT).join("")}</div>`)};
+  q.oninput=draw;q.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("a",hits)?.click()}};$("#noq").onclick=()=>box.close();hits.onclick=e=>{const a=e.target.closest("a");if(!a)return;if(a.dataset.place){spotId=a.dataset.place;const p=PLACES.find(p=>p[0]===spotId);cave=false;cam={x:p[3],y:p[4],k:1.15};if(base==="town")render()}box.close()};draw();q.focus()};
+$("#seek").onclick=openSearch;box.addEventListener("click",e=>{if(e.target===box)box.close()});
+addEventListener("keydown",e=>{if((e.key==="/"&&!/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)||e.key==="k"&&(e.metaKey||e.ctrlKey))&&!box.open){e.preventDefault();openSearch()}});
 addEventListener("hashchange",route);route();
 }

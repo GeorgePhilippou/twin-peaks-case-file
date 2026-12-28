@@ -3,7 +3,7 @@
 // ends in mid-air, runs through a building or a mountain, or squeezes past another road without joining it.
 import fs from "fs";
 const root=new URL("../",import.meta.url),W=2400,H=1800;
-const PLACES=new Function(["data.js","data2.js","data3.js"].map(f=>fs.readFileSync(new URL(f,root),"utf8")).join("\n")+";return PLACES")();
+const PLACES=new Function(["data.js","data2.js","data3.js","data4.js"].map(f=>fs.readFileSync(new URL(f,root),"utf8")).join("\n")+";return PLACES")();
 const INK="#13231d",LAND="#a3baa5",MEAD="#b4c8b1",WOOD="#8aa793",TOWN="#c2ceb4",PAPER="#f1e8d2",RED="#c2362b",WATER="#1c4850";
 let seed=7;const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},R=(a,b)=>a+rnd()*(b-a);
 const f=n=>String(Math.round(n*10)/10),pt=p=>f(p[0])+" "+f(p[1]);
