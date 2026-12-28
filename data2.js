@@ -395,27 +395,6 @@ CLUES.push(
 PINNED.push(["leland",[8,3]],["maddy",[9,3]],["harold",[9,4]],["giant",[8,4]],["cooper",[10,4]],["donna",[10,5]]);
 const PINNED2=[["earle",[1,1]],["cooper",[3,1]],["caroline",[0,3]],["leo",[1,3]],["donna",[1,4]],["audrey",[2,4]],["shelly",[2,3]],["annie",[3,4]],["major",[4,2]],["log",[5,2]],["pete",[2,1]],["josie",[6,2]],["eckhardt",[7,3]],["andrew",[7,4]],["bob",[6,3]],["jean",[6,0]],["denise",[5,0]],["giant",[3,0]]];
 
-const SUS_MORE={
-leo:[[8,"Cleared","In jail when Teresa was killed."]],jacoby:[[8,"Cleared","He explains the necklace."]],
-ben:[[14,"Arrested","Named in the secret diary."],[15,"Charged","Cooper has doubts."],[16,"Released","The blood test clears him."]],
-bob:[[9,"Identified","Ronette knows his face."],[13,"In a host","Mike says he lives inside someone."],[14,"In Leland","You have seen the mirror. Cooper hasn't."],[16,"Gone","He left Leland to die."]],
-jacques:[[11,"Avenged","Leland admits he killed him."]]};
-SUSPECTS.push(
-["onearm",[[8,"Turned up","Selling shoes at the station."],[10,"Wanted","He points, without chemicals."],[13,"Witness","The one person who can recognise BOB."]]],
-["leland",[[10,"Arrested","For killing Jacques Renault."],[12,"Released","The judge trusts him."],[14,"Only you know","He killed Laura and Maddy."],[16,"Confessed","And died."]]],
-["harold",[[12,"Knows more","He claims to know who did it."],[14,"Dead","He hanged himself."]]]);
-/* from episode 17 on, a second list */
-const WATCHING=[
-["earle",[[17,"At large","Cooper's old partner."],[20,"Killing","One body so far."],[21,"In the woods","With Leo."],[25,"Listening","He hears everything in Truman's office."],[27,"Has the map","He wants the Black Lodge."],[28,"Has Annie","Taken from the pageant."],[29,"Gone","BOB took his soul."]]],
-["jean",[[17,"Behind the frame","Two dead brothers, and he blames Cooper."],[20,"Dead","Shot at Dead Dog Farm."]]],
-["josie",[[17,"Frightened","Back from Seattle, and not saying why."],[21,"Suspected","Of killing Jonathan."],[22,"Suspected","Of shooting Cooper."],[23,"Dead","She did both."]]],
-["leo",[[20,"Awake","And out of his chair."],[22,"Collared","Doing Earle's fetching."],[28,"Trapped","Under a box of spiders."]]],
-["bob",[[17,"Missing","Nobody knows where he went."],[23,"Seen","At Josie's death."],[27,"Back","He came out of the woods."],[29,"In the mirror","Wearing Cooper."]]],
-["andrew",[[18,"Not dead","And enjoying it."],[29,"In the bank","He opened the box."]]],
-["major",[[17,"Missing","Taken in a white light."],[19,"Returned","With no memory of it."],[27,"Captured","By Earle."],[28,"Safe","Leo let him go."]]],
-["annie",[[28,"Kidnapped","Winner of Miss Twin Peaks."],[29,"In hospital","Ask anyone but Cooper."]]]
-];
-
 DAYS.push(
 [3.5,"22 February",16,"Laura's dream","Her secret diary describes a red room, a small man, and an old man she tried to help. It is Cooper's dream, before he had it."],
 [3.6,"23 February",16,"Her last secret entry","Tonight is the night that I die. She had decided it was the only way to keep BOB out."],
@@ -456,13 +435,13 @@ QUESTIONS.push([8,"What are the owls, if they aren't what they seem?"],[9,"What 
 
 const PLACES_MORE={northern:[[8,"The Giant visits Room 315."],[13,"BOB has been in this house for years, Mike says."],[23,"Josie dies here."]],mill:[[8,"Burned out."]],station:[[16,"Leland dies in a cell here."],[20,"Earle leaves a body in Truman's office."]],palmer:[[14,"Maddy is murdered in the living room."]],roadhouse:[[14,"The Giant appears on stage."],[16,"Cooper gathers the suspects and remembers."],[28,"Annie is taken from Miss Twin Peaks."]],jacks:[[10,"Audrey is a prisoner."],[18,"Jean Renault has taken it over."]],hospital:[[8,"Cooper, Shelly, Nadine, Leo and Ronette are all in at once."]],bookhouse:[[13,"Audrey recovers here."],[24,"Truman breaks the furniture."]],johnson:[[21,"Leo gets out of his chair, with an axe."]],park:[[26,"A giant chess pawn is delivered."]],rr:[[24,"Cooper meets Annie."]],bluepine:[[14,"Mr Tojamura takes off his moustache."],[18,"Andrew Packard turns up here, alive."]],store:[],cemetery:[[17,"Leland is buried."]],loghouse:[]};
 PLACES.push(
-["haroldhouse","Harold Smith's house",10,85,575,"orchid",[[10,"Orchids behind glass."],[12,"The secret diary is behind a false shelf."],[14,"Harold is found here."]]],
-["lakehouse","Pearl Lakes",9,60,250,"cabin",[[9,"Leland's grandfather had a summer place here. Leland says BOB lived nearby."],[16,"Where BOB met Leland."]]],
-["deaddog","Dead Dog Farm",19,1090,620,"bag",[[19,"For sale. Drugs in the kitchen."],[20,"Jean Renault dies here."]]],
-["earlecabin","Earle's cabin",21,1090,400,"knight",[[21,"Leo walks in, and doesn't walk out."],[27,"The Major is held here."]]],
-["owlcave","Owl Cave",25,500,190,"cave",[[25,"The symbol, and what was behind it."]]],
-["grove","Glastonbury Grove",29,690,80,"ring",[[29,"Twelve sycamores and a pool. The way in."]]],
-["bank","The Savings and Loan",29,775,480,"cash",[[29,"Audrey at the vault, a box, and a bomb."]]]
+["haroldhouse","Harold Smith's house",10,1794,1192,"orchid",[[10,"Orchids behind glass."],[12,"The secret diary is behind a false shelf."],[14,"Harold is found here."]]],
+["lakehouse","Pearl Lakes",9,2170,440,"cabin",[[9,"Leland's grandfather had a summer place here. Leland says BOB lived nearby."],[16,"Where BOB met Leland."]]],
+["deaddog","Dead Dog Farm",19,2180,1355,"bag",[[19,"For sale. Drugs in the kitchen."],[20,"Jean Renault dies here."]]],
+["earlecabin","Earle's cabin",21,2060,1010,"knight",[[21,"Leo walks in, and doesn't walk out."],[27,"The Major is held here."]]],
+["owlcave","Owl Cave",25,1985,700,"cave",[[25,"The symbol, and what was behind it."]]],
+["grove","Glastonbury Grove",29,2262,940,"ring",[[29,"Twelve sycamores and a pool. The way in."]]],
+["bank","The Savings and Loan",29,1415,1192,"cash",[[29,"Audrey at the vault, a box, and a bomb."]]]
 );
 
 /* the hindsight switch: notes on season 1 for people who have finished Laura's case (episode 16) */
@@ -481,7 +460,6 @@ clue:{logtale:"Two men and two girls: Leo and Jacques, Laura and Ronette. Then L
 /* fold the additions in */
 PEOPLE.forEach(p=>{if(PEOPLE_MORE[p[0]])p[7].push(...PEOPLE_MORE[p[0]]);if(LINKS_MORE[p[0]])p[8].push(...LINKS_MORE[p[0]])});
 CLUES.forEach(c=>{const m=CLUES_MORE[c[0]];if(m){c[5].push(...m[0]);c[6]=m[1]}});
-SUSPECTS.forEach(s=>{if(SUS_MORE[s[0]])s[1].push(...SUS_MORE[s[0]])});
 PLACES.forEach(p=>{if(PLACES_MORE[p[0]])p[6].push(...PLACES_MORE[p[0]])});
 
 const REV2={"visited by him":"visits him","lives inside him":"his host","killed by him":"killed them","befriended by her":"befriended him","kept her diary":"trusted him with it","held her for ransom":"his hostage","loved by him":"loved her","sent to fetch her":"answers to his boss","obsessed with her":"his obsession","her disguise":"who this really is","holds him captive":"his captive","smitten with her":"the one voice he can hear","captured him":"his prisoner","he fell for her":"fell for her","he is drawn to her":"drawn to her","he is besotted":"besotted with her","kidnapped by him":"kidnapped her","he wants revenge on him":"wants revenge on him","caught him":"caught by her","under investigation":"investigating him","says he is her brother":"says she is his sister","nearly killed by her":"tried to kill him","in his care":"looks after him","her brother":"his sister","buyer":"wants his land","protégé":"mentor","assistant":"boss","he's heard about him":"brings him milk","employed":"boss"};

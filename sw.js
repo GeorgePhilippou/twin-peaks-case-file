@@ -14,7 +14,7 @@
 const LOGIC = 1;
 // Per app (optional): files to save on install so the app works offline after
 // its first launch, and the names of caches this app used before the kit.
-const PRECACHE = ['style.css', 'data.js', 'data2.js', 'data3.js', 'art.js', 'app.js', 'manifest.webmanifest', 'icon-192.png'];
+const PRECACHE = ['style.css', 'data.js', 'data2.js', 'data3.js', 'art.js', 'map.js', 'app.js', 'manifest.webmanifest', 'icon-192.png'];
 const LEGACY = [];
 const SCOPE = new URL(self.registration.scope).pathname;
 const PREFIX = `app:${SCOPE}:`;

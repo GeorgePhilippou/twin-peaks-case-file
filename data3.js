@@ -189,8 +189,8 @@ QUESTIONS.push([30,"Where is Agent Desmond?"],[30,"Who is Judy?"],[30,"Where was
 const FILM_PLACES={palmer:[F("The fan at the top of the stairs, and the bushes Laura hides in.")],rr:[F("The old woman and the boy stand across the car park with a picture.")],roadhouse:[F("The Log Lady stops Laura at the door.")],school:[F("Laura walks in with Donna a week before the end.")],haroldhouse:[F("Laura brings him the diary.")],cabinp:[F("Leland watches from outside.")],traincarp:[F("Mike reaches it, and can't get in.")],sparkwood:[F("James stops for the light, and she runs.")],hospital:[F("Annie gives her message to a nurse.",2)],motel:[F("Mike sits in a ring of candles.",2)]};
 Object.entries(FILM_PLACES).forEach(([id,f])=>PLACES.find(p=>p[0]===id)[6].push(...f));
 PLACES.push(
-["powerglory","The Power and the Glory",30,1125,28,"bottle",[F("A bar just over the border, so loud that everyone shouts. Laura brings Donna home from here.")]],
-["deermeadow","The road to Deer Meadow",30,1115,725,"trailer",[F("Off the map, in the same corner of the state. Teresa's trailer, Hap's Diner and a sheriff who won't help.")]]);
+["powerglory","The Power and the Glory",30,2110,182,"bottle",[F("A bar just over the border, so loud that everyone shouts. Laura brings Donna home from here.")]],
+["deermeadow","The road to Deer Meadow",30,1890,1660,"trailer",[F("Off the map, in the same corner of the state. Teresa's trailer, Hap's Diner and a sheriff who won't help.")]]);
 const FILM_SETUPS={0:"James's story about Bobby killing a man.",1:"What the $10,000 was for.",2:"Why the small man says let's rock.",7:"Who really knocked out Jacques.",9:"What the creamed corn is.",10:"How Harold came to have the diary.",14:"The white horse.",25:"Where else the Owl Cave symbol turns up.",29:"Whether anyone was told about Cooper."};
 Object.entries(FILM_SETUPS).forEach(([n,t])=>EPS[n].later.push([30,t]));
 

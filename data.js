@@ -97,15 +97,6 @@ const STATE=[
 "Jacques says Leo left with both girls, but he was out cold when it mattered, and now he has been smothered in his hospital bed. Leo has been shot and can't answer either. The log's last man is still unidentified. Cooper is on the floor of his hotel room with three bullets fired at him."];
 
 /* suspects: [person, name of link, [[ep, standing, why]]] */
-const SUSPECTS=[
-["james",[[0,"Held","The J in the diary, and with Laura that night."],[1,"Released","Cooper believes him, though he is hiding the necklace."],[7,"In trouble","Cocaine in his bike. Bobby put it there."]]],
-["bobby",[[0,"Questioned","They had fought that week, but he was plainly shocked."],[1,"Released","Not the killer. He is hiding a drug debt."],[6,"Framing James","He plants cocaine on him."]]],
-["leo",[[2,"Suspected","His name broke the bottle."],[3,"Lying","His record and his alibi both look bad."],[5,"Wanted","He was at the cabin."],[6,"Prime suspect","The bird said his name."],[7,"Shot","Jacques says he left with both girls. He can't now reply."]]],
-["jacoby",[[0,"Odd","Treated Laura in secret."],[2,"Suspected","His name knocked the bottle but didn't break it."],[4,"Helping","Reports the red Corvette."],[7,"In hospital","Attacked in the park. Laura's last tape was in his office."]]],
-["jacques",[[3,"Running","Fled when his brother was caught."],[4,"Suspected","He owns the bird."],[5,"Wanted","It was his cabin."],[7,"Dead","Said he passed out before the murder."]]],
-["ben",[[4,"Unnoticed","Carries a chip from One Eyed Jacks, and pays Leo."],[5,"Unnoticed","Laura and Ronette both worked in his shop."],[7,"Owner","One Eyed Jacks belongs to him."]]],
-["bob",[[2,"In a dream","Says he will kill again."],[4,"Seen twice","Sarah's sketch and Cooper's dream match."],[7,"Not found","No one has met him awake."]]]
-];
 
 const GROUPS={law:"The law",palmer:"The Palmers",kids:"Friends and school",horne:"The Great Northern",mill:"The Blue Pine Lodge",diner:"The Double R and nearby",border:"Over the border",town:"The town",other:"Not from here"};
 /* id, names, actor, group, emblem, first ep, role, facts[ep,text,secret?], links[id,ep,label] */
@@ -212,27 +203,27 @@ const DAYS=[
 
 /* id, name, ep, x, y, emblem, facts */
 const PLACES=[
-["northern","Great Northern Hotel",0,250,215,"key",[[0,"Ben Horne's hotel, beside the waterfall. Cooper stays here."],[3,"Hollow walls. Audrey uses the passages to spy."],[5,"Hosts the Icelandic gala."],[7,"Cooper is shot at his own door."]]],
-["mill","Packard Sawmill",0,640,300,"saw",[[0,"The town's biggest employer. Josie owns it and Catherine runs it."],[7,"Burned down by Leo for Ben."]]],
-["bluepine","Blue Pine Lodge",0,790,235,"fish",[[0,"Home of Josie, Catherine and Pete. Laura was found on the shore below it."],[2,"Two ledgers in the hidden safe."]]],
-["station","Sheriff's station",0,520,455,"star",[[0,"Truman, Hawk, Andy and Lucy. There are always doughnuts."],[6,"Waldo is shot through the window."]]],
-["rr","Double R Diner",0,640,520,"pie",[[0,"Norma's place. Cherry pie, coffee and most of the town's news."],[5,"Hank starts washing up."]]],
-["hospital","Calhoun Memorial",0,390,560,"steth",[[0,"Ronette's room upstairs, the morgue below."],[3,"Albert and Doc Hayward come to blows here."],[7,"Jacques is murdered in his bed."]]],
-["school","The high school",0,270,475,"ball",[[0,"Where Laura's empty desk told everyone first."],[4,"Audrey and Donna make their pact."]]],
-["palmer","The Palmer house",0,470,650,"record",[[0,"Laura's room, with the diary and the camcorder."],[1,"Sarah's vision of a grey-haired man."],[5,"Maddy finds the tape here."]]],
-["roadhouse","The Roadhouse",0,860,560,"record",[[0,"Bikers, beer and a singer in blue light."],[3,"A red light on the roof warns Jacques away."]]],
-["gasfarm","Big Ed's Gas Farm",0,760,655,"pump",[[0,"Ed and Nadine live next door. The drapes are nearly up."]]],
-["johnson","The Johnson house",0,960,430,"truck",[[0,"Half finished, wrapped in plastic sheeting."],[5,"Shelly shoots Leo here."],[7,"Hank shoots Leo here."]]],
-["traincarp","The train car",0,1010,290,"train",[[0,"The murder scene, on a disused track."]]],
-["sparkwood","Sparkwood and 21",0,640,700,"light",[[0,"A swinging traffic light."],[1,"James last saw Laura here."]]],
-["store","Horne's Department Store",2,360,390,"perfume",[[2,"Ronette worked here."],[3,"So did Laura, on perfume."],[6,"The counter is a hiring desk for One Eyed Jacks."]]],
-["jacks","One Eyed Jacks",2,1090,110,"cards",[[2,"Casino and brothel, over the border in Canada."],[6,"Cooper and Ed play. Audrey is hired."],[7,"Belongs to Ben Horne."]]],
-["bookhouse","The Bookhouse",3,930,660,"book",[[3,"The Bookhouse Boys' den: coffee, books and a prisoner."]]],
-["cemetery","The cemetery",3,190,640,"rose",[[3,"Laura is buried here on Monday 27 February."]]],
-["motel","Timber Falls Motel",4,150,380,"key",[[4,"The one-armed man in one room, Ben and Catherine in another, Josie in the car park."]]],
-["loghouse","The Log Lady's cabin",5,836,170,"log",[[5,"Tea and cookies, if you're on time."]]],
-["cabinp","Jacques's cabin",5,980,180,"cabin",[[5,"Red drapes, a record on repeat and a caged bird."],[7,"The last place Laura was before the train car."]]],
-["park","Easter Park",5,560,585,"rose",[[5,"James tells Donna the truth in the gazebo."],[6,"Maddy waits here dressed as Laura."],[7,"Jacoby is attacked here."]]]
+["northern","Great Northern Hotel",0,618,604,"key",[[0,"Ben Horne's hotel, beside the waterfall. Cooper stays here."],[3,"Hollow walls. Audrey uses the passages to spy."],[5,"Hosts the Icelandic gala."],[7,"Cooper is shot at his own door."]]],
+["mill","Packard Sawmill",0,1262,682,"saw",[[0,"The town's biggest employer. Josie owns it and Catherine runs it."],[7,"Burned down by Leo for Ben."]]],
+["bluepine","Blue Pine Lodge",0,1390,468,"fish",[[0,"Home of Josie, Catherine and Pete. Laura was found on the shore below it."],[2,"Two ledgers in the hidden safe."]]],
+["station","Sheriff's station",0,1062,990,"star",[[0,"Truman, Hawk, Andy and Lucy. There are always doughnuts."],[6,"Waldo is shot through the window."]]],
+["rr","Double R Diner",0,1274,1098,"pie",[[0,"Norma's place. Cherry pie, coffee and most of the town's news."],[5,"Hank starts washing up."]]],
+["hospital","Calhoun Memorial",0,1564,1192,"steth",[[0,"Ronette's room upstairs, the morgue below."],[3,"Albert and Doc Hayward come to blows here."],[7,"Jacques is murdered in his bed."]]],
+["school","The high school",0,400,1108,"ball",[[0,"Where Laura's empty desk told everyone first."],[4,"Audrey and Donna make their pact."]]],
+["palmer","The Palmer house",0,640,1001,"record",[[0,"Laura's room, with the diary and the camcorder."],[1,"Sarah's vision of a grey-haired man."],[5,"Maddy finds the tape here."]]],
+["roadhouse","The Roadhouse",0,1272,1288,"record",[[0,"Bikers, beer and a singer in blue light."],[3,"A red light on the roof warns Jacques away."]]],
+["gasfarm","Big Ed's Gas Farm",0,1690,1410,"pump",[[0,"Ed and Nadine live next door. The drapes are nearly up."]]],
+["johnson","The Johnson house",0,1922,1092,"truck",[[0,"Half finished, wrapped in plastic sheeting."],[5,"Shelly shoots Leo here."],[7,"Hank shoots Leo here."]]],
+["traincarp","The train car",0,2140,672,"train",[[0,"The murder scene, on a disused track."]]],
+["sparkwood","Sparkwood and 21",0,1146,738,"light",[[0,"A swinging traffic light."],[1,"James last saw Laura here."]]],
+["store","Horne's Department Store",2,1415,986,"perfume",[[2,"Ronette worked here."],[3,"So did Laura, on perfume."],[6,"The counter is a hiring desk for One Eyed Jacks."]]],
+["jacks","One Eyed Jacks",2,1758,232,"cards",[[2,"Casino and brothel, over the border in Canada."],[6,"Cooper and Ed play. Audrey is hired."],[7,"Belongs to Ben Horne."]]],
+["bookhouse","The Bookhouse",3,1270,986,"book",[[3,"The Bookhouse Boys' den: coffee, books and a prisoner."]]],
+["cemetery","The cemetery",3,825,1390,"rose",[[3,"Laura is buried here on Monday 27 February."]]],
+["motel","Timber Falls Motel",4,880,1530,"key",[[4,"The one-armed man in one room, Ben and Catherine in another, Josie in the car park."]]],
+["loghouse","The Log Lady's cabin",5,1722,560,"log",[[5,"Tea and cookies, if you're on time."]]],
+["cabinp","Jacques's cabin",5,1868,440,"cabin",[[5,"Red drapes, a record on repeat and a caged bird."],[7,"The last place Laura was before the train car."]]],
+["park","Easter Park",5,1044,1190,"rose",[[5,"James tells Donna the truth in the gazebo."],[6,"Maddy waits here dressed as Laura."],[7,"Jacoby is attacked here."]]]
 ];
 
 const DREAM=[
@@ -252,4 +243,3 @@ const QUESTIONS=[
 ];
 
 /* what a clue is called, and drawn as, until the episode that identifies it */
-const EARLY={chip:[4,"A fragment marked J","letterJ"],marks:[4,"Marks on her shoulders","scope"]};
