@@ -3,7 +3,7 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const nice=h=>h.replace(/'(?=[^<>]*(?:<|$))/g,(q,i,t)=>/[\s(>]/.test(t[i-1]||" ")?"‘":"’");
 const tile=e=>`<span class="tile">${em(e)}</span>`;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem("tp-"+k))??d}catch{return d}},set(k,v){try{localStorage.setItem("tp-"+k,JSON.stringify(v))}catch{}}};
-const LAST=EPS.length-1,FILM=30,TOP=Object.fromEntries(TOPICS.map(t=>[t.id,t]));
+const LAST=EPS.length-1,FILM=30,TOP=Object.fromEntries(TOPICS.map(t=>[t.id,t])),ASK=Object.fromEntries(ANSWERS.map(a=>[a.id,a]));
 /* which people and clues have an Explained page of their own */
 const PAGE={who:{bob:"bob",little:"arm",onearm:"mike",giant:"fireman",jeffries:"jeffries",major:"briggs",diane:"diane",naido:"diane",sarah:"sarah",audrey:"audrey",laura:"laura",carrie:"laura",cooper:"coopers",double:"coopers",doug:"coopers",tremond:"tremonds",jumping:"tremonds",alice:"tremonds",woodsmen:"woodsmen",experiment:"judy",girl:"sarah",lois:"bluerose"},clue:{judy:"judy",mark:"judy",bluerose:"bluerose",owlring:"ring",corn:"garmonbozia",store:"store",three:"numbers",orb:"fireman",seeds:"doubles",glassbox:"judy",pole:"electricity",dream:"redroom",cave:"redroom",caller:"jeffries",capsule:"briggs",scratch:"ending",radio:"bomb"}};
 let moved=store.get("board",{}),order=null,lit=null,view="case",brd=1;
@@ -27,17 +27,25 @@ const chipP=(p,l)=>`<a class="chip" href="#who-${p.id}">${em(p.emb)}<span>${name
 const chipT=k=>`<a class="chip" href="#x-${k}">${em(TOP[k].emb)}<span>${TOP[k].title}</span></a>`;
 const chipC=c=>`<a class="chip" href="#clue-${c.id}">${em(c.emb)}<span>${c.title}</span></a>`;
 
+const asks=L=>L.length?`<ul class="qs">${L.map(a=>`<li><a href="#q-${a.id}">${a.q}</a></li>`).join("")}</ul>`:"";
+const HOW={3:"Settled",2:"Likely",1:"Our guess"};
+const three=v=>`<div class="wrap sub"><div class="seg"><a class="btn quiet" href="#theories" ${v==="theories"?'aria-current="page"':""}>The big theory</a><a class="btn quiet" href="#questions" ${v==="questions"?'aria-current="page"':""}>Every question</a><a class="btn quiet" href="#rivals" ${v==="rivals"?'aria-current="page"':""}>Other theories</a></div></div>`;
+const rests=L=>`<dl class="rests">${L.map(([k,x])=>`<div data-k="${k}"><dt>${k==="reading"?"Our guess":SURE[k]}</dt><dd>${x}</dd></div>`).join("")}</dl>`;
+const answer=a=>`<details class="qa" id="q-${a.id}"><summary>${em(a.emb)}<span><b>${a.q}</b><em>${a.short}</em></span><small data-n="${a.sure}">${HOW[a.sure]}</small></summary><div class="ans"><div class="auto"><h3>Why we think so</h3><ul class="plain">${a.why.map(x=>`<li>${x}</li>`).join("")}</ul></div><div class="auto"><h3>What doesn't fit</h3><p>${a.but}</p>${a.other.length?`<h3>Other ideas</h3><ul class="plain">${a.other.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}</div><div class="chips">${a.see.map(chipT).join("")+a.who.map(k=>chipP(PEO[k])).join("")}</div></div></details>`;
+const MARKW=["Not covered","Partly","Yes"];
+
 /* ---------- views ---------- */
 const VIEWS={
 case:["The case",()=>{const s=BESIDE.map(([id,h])=>[PEO[id],latest(h)]),cl=Object.values(CLU);
 return `<section class="hero">${HERO()}<div class="wrap"><h1>Who was Laura Palmer?</h1><p>The whole of Twin Peaks, from the atom bomb to the last scream, and how it fits together.</p><div class="bar"><a class="btn" href="#explained">Explain it to me</a><a class="btn quiet" href="#episodes">Read the episodes</a></div></div></section>
 <section class="band"><div class="wrap split"><div><h2>Start with a question</h2><p class="lead">Each has a page of its own, and says how sure we can be.</p></div><ul class="ask2">${["judy","bob","mike","arm","fireman","jeffries","coopers","diane","ring","bomb","audrey","ending"].map(k=>`<li><a href="#x-${k}">${em(TOP[k].emb)}<span>${TOP[k].q}</span></a></li>`).join("")}</ul></div></section>
 <section class="band panel"><div class="wrap"><h2>The whole story in ten steps</h2>${story()}<div class="bar" style="margin-top:34px"><a class="btn quiet" href="#timeline">See the full timeline</a></div></div></section>
-<section class="band"><div class="wrap two"><div><h2>Where it ends</h2><p class="state">${STATE[LAST]}</p>
+<section class="band"><div class="wrap split"><div><h2>What we think it means</h2><p class="lead">One theory that ties all of it together, and our best answer to ${ANSWERS.length} questions.</p><div class="bar"><a class="btn" href="#theories">Read the theory</a><a class="btn quiet" href="#questions">Every question</a></div></div><ul class="ask2">${["desmond","pole","chalfonts","bug","richardhelp","scream"].map(k=>`<li><a href="#q-${k}">${em(ASK[k].emb)}<span>${ASK[k].q}</span></a></li>`).join("")}</ul></div></section>
+<section class="band panel"><div class="wrap two"><div><h2>Where it ends</h2><p class="state">${STATE[LAST]}</p>
 <div class="counts"><a href="#board"><b>${cl.length}</b><span>pieces of evidence</span></a><a href="#board"><b>${cl.filter(c=>!solved(c)).length}</b><span>still unexplained</span></a><a href="#people"><b>${PEOPLE.length}</b><span>people on file</span></a></div></div>
 <div class="behind" style="margin-top:0"><h3>Where that leaves Cooper</h3><p>${COOPER[LAST]}</p></div></div></section>
-<section class="band panel"><div class="wrap split"><h2>Who was close to her</h2><ul class="sus">${s.map(([p,h])=>`<li><a href="#who-${p.id}">${em(p.emb)}<b>${name(p)}</b><em>${h[1]}</em><p>${h[2]}</p></a></li>`).join("")}</ul></div></section>
-<section class="band"><div class="wrap split"><h2>Never answered</h2><ul class="asks">${QUESTIONS.map(q=>`<li><a href="#${q[3]}">${q[1]}</a></li>`).join("")}</ul></div></section>`}],
+<section class="band"><div class="wrap split"><h2>Who was close to her</h2><ul class="sus">${s.map(([p,h])=>`<li><a href="#who-${p.id}">${em(p.emb)}<b>${name(p)}</b><em>${h[1]}</em><p>${h[2]}</p></a></li>`).join("")}</ul></div></section>
+<section class="band panel"><div class="wrap split"><h2>Never answered</h2><ul class="asks">${QUESTIONS.map(q=>`<li><a href="#${q[3]}">${q[1]}</a></li>`).join("")}</ul></div></section>`}],
 
 episodes:["Episodes",()=>{const card=e=>`<a class="ep" href="#ep-${e.n}"><span class="no">${e.label}</span><h3>${e.title}</h3><p>${e.sum}</p></a>`;
 const part=(h,p,a,z)=>`<section class="part"><h2>${h}</h2><p class="lead">${p}</p><div class="eplist">${EPS.slice(a,z+1).map(card).join("")}</div></section>`;
@@ -72,9 +80,22 @@ timeline:["Timeline",()=>`${when("timeline")}<div class="wrap band"><h1>The full
 
 explained:["Explained",()=>`<div class="wrap band"><h1>How it all fits together</h1><p class="lead" style="margin-top:14px">Underneath the murder there is one long fight between a few very old powers. Pick any of them to see who they are tied to.</p>${web()}</div>
 ${Object.entries(TGROUPS).map(([k,v],i)=>`<section class="band${i%2?"":" panel"}"><div class="wrap split"><div><h2>${v[0]}</h2><p class="lead">${v[1]}</p></div><ul class="topics">${TOPICS.filter(t=>t.group===k).map(t=>`<li><a href="#x-${t.id}">${em(t.emb)}<b>${t.title}</b><p>${t.short}</p></a></li>`).join("")}</ul></div></section>`).join("")}
-<section class="band"><div class="wrap split"><div><h2>What got answered</h2><p class="lead">Every big question the show raised, and how it was left.</p></div><ul class="open">${OPEN.map(q=>`<li data-s="${q[1]}"><small>${{yes:"Answered",half:"Half answered",no:"Never answered"}[q[1]]}</small><b><a href="#${q[3]}">${q[0]}</a></b><p>${q[2]}</p></li>`).join("")}</ul></div></section>`,()=>startWeb()]
+<section class="band"><div class="wrap split"><div><h2>What got answered</h2><p class="lead">Every big question the show raised, and how it was left.</p></div><ul class="open">${OPEN.map(q=>`<li data-s="${q[1]}"><small>${{yes:"Answered",half:"Half answered",no:"Never answered"}[q[1]]}</small><b><a href="#${q[3]}">${q[0]}</a></b><p>${q[2]}</p></li>`).join("")}</ul></div></section>`,()=>startWeb()],
+
+theories:["Theories",()=>`${three("theories")}<div class="wrap band"><h1>One theory for all of it</h1><p class="lead" style="margin-top:14px">Explained tells you what the show says. This is what we think it means. It is a theory, not the answer, so every step says what it rests on.</p>
+<p class="gist">An old power called Judy got into the world through the first atom bomb, and settled in the Palmer family. The Fireman answered with Laura. Everything else, from the ring to the last scream, is the two of them fighting over what she would become.</p></div>
+<section class="band panel"><div class="wrap"><h2>How it goes</h2><ol class="big">${THEORY.map((t,i)=>`<li id="t-${t[0]}">${em(t[2])}<div class="auto"><h3><i>${i+1}</i> ${t[1]}</h3>${t[3].map(x=>`<p>${x}</p>`).join("")}</div><aside>${rests(t[4])}${asks(t[5].map(k=>ASK[k]))}</aside></li>`).join("")}</ol></div></section>
+<section class="band"><div class="wrap split"><div><h2>Where it could be wrong</h2><p class="lead">The weak spots, as fairly as we can put them.</p></div><ul class="plain weak">${WEAK.map(w=>`<li><b>${w[0]}</b>${w[1]}</li>`).join("")}</ul></div></section>
+<div class="wrap pager"><a class="btn" href="#questions">See every question</a><a class="btn quiet" href="#rivals">Compare it with other theories</a></div>`],
+
+questions:["Every question",()=>`${three("questions")}<div class="wrap band"><h1>Every question, answered</h1><p class="lead" style="margin-top:14px">Our best answer to ${ANSWERS.length} of them. Open one to see the reasons, what doesn't fit, and what else it could be. Settled means the show tells us. Likely means most of the evidence points one way.</p><div class="bar jump">${Object.entries(AGROUPS).map(([k,v])=>`<button class="btn quiet" data-to="${k}">${v[0]}</button>`).join("")}</div></div>
+${Object.entries(AGROUPS).map(([k,v],i)=>`<section class="band${i%2?"":" panel"}" id="g-${k}"><div class="wrap split"><div><h2>${v[0]}</h2><p class="lead">${v[1]}</p></div><div>${ANSWERS.filter(a=>a.group===k).map(answer).join("")}</div></div></section>`).join("")}`,()=>{$$("[data-to]").forEach(b=>b.onclick=()=>$("#g-"+b.dataset.to).scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}));$$(".qa").forEach(d=>d.addEventListener("toggle",()=>{if(d.open&&d.id!==base&&(base==="questions"||askOf(base))){base=shown=d.id;history.replaceState(null,"","#"+d.id)}}))}],
+
+rivals:["Other theories",()=>`${three("rivals")}<div class="wrap band"><h1>The other theories</h1><p class="lead" style="margin-top:14px">People have been arguing about this since 1990. These are the ideas that have lasted, told as fairly as we can, with what each one gets right.</p></div>
+<section class="band panel"><div class="wrap riv">${RIVALS.slice(1).map(v=>`<article id="r-${v.id}">${tile(v.emb)}<div><h2>${v.title}</h2><p class="sum">${v.short}</p>${v.body.map(x=>`<p>${x}</p>`).join("")}<p class="by">${v.by}</p></div><dl><dt>What it gets right</dt><dd>${v.good}</dd><dt>Where it struggles</dt><dd>${v.bad}</dd><dt>What we make of it</dt><dd>${v.take}</dd></dl></article>`).join("")}</div></section>
+<section class="band"><div class="wrap"><h2>How much does each one explain?</h2><p class="lead">Twelve of the biggest questions. The marks are ours, and our own theory was built to answer them, so of course it does well. Pick a question to read the answer.</p><div class="tw"><table class="cmp"><thead><tr><td></td>${RIVALS.map(v=>`<th scope="col"><span>${v.title}</span></th>`).join("")}</tr></thead><tbody>${MARKS.map(m=>`<tr><th scope="row"><a href="#q-${m[1]}">${m[0]}</a></th>${m[2].map(n=>`<td><i data-n="${n}" role="img" aria-label="${MARKW[n]}"></i></td>`).join("")}</tr>`).join("")}</tbody></table></div><p class="key">${[2,1,0].map(n=>`<span><i data-n="${n}"></i>${MARKW[n]}</span>`).join("")}</p></div></section>`]
 };
-const NAV=["case","explained","episodes","people","board","timeline","town","dream"];
+const NAV=["case","explained","theories","episodes","people","board","timeline","town","dream"];
 const when=v=>`<div class="wrap sub"><div class="seg"><a class="btn quiet" href="#timeline" ${v==="timeline"?'aria-current="page"':""}>The full timeline</a><a class="btn quiet" href="#days" ${v==="days"?'aria-current="page"':""}>Laura’s last days</a></div></div>`;
 const story=()=>`<ol class="story">${STORY.map(s=>`<li>${em(TOP[s[3]].emb)}<small>${s[0]}</small><h3><a href="#x-${s[3]}">${s[1]}</a></h3><p>${s[2]}</p></li>`).join("")}</ol>`;
 
@@ -94,6 +115,7 @@ ${t.stages?`<div class="band panel"><div class="wrap"><h2>${t.stagesT}</h2><ol c
 <aside class="sure"><h2>How sure are we?</h2>${Object.entries(SURE).map(([k,v])=>{const l=t.sure.filter(s=>s[0]===k);return l.length?`<section data-k="${k}"><h3>${v}</h3><ul>${l.map(s=>`<li>${s[1]}</li>`).join("")}</ul></section>`:""}).join("")}</aside></div>
 <div class="band panel"><div class="wrap"><h2>People</h2><div class="chips">${t.who.map(w=>chipP(PEO[w])).join("")}</div>${cl.length?`<h2 style="margin-top:44px">Evidence</h2><div class="chips">${cl.join("")}</div>`:""}
 <h2 style="margin-top:44px">Where to watch it</h2><div class="watch">${t.eps.map(e=>`<a href="#ep-${e}"><b>${lab(e)}</b><span>${EPS[e].title}</span></a>`).join("")}</div></div></div>
+${(q=>q.length?`<div class="wrap band split"><div><h2>What we think</h2><p class="lead">Our best answers, with the evidence for and against.</p></div>${asks(q)}</div>`:"")(ANSWERS.filter(a=>a.see[0]===id||a.see.includes(id)&&ANSWERS.filter(b=>b.see.includes(id)).length<9))}
 <div class="wrap band"><h2>Read next</h2><div class="chips">${t.see.map(chipT).join("")}</div></div><div class="wrap pager"><a class="btn quiet" href="#explained">Back to Explained</a><a class="btn" href="#x-${nx.id}">Next: ${nx.title}</a></div></article>`};
 
 const dreams=()=>`<div class="dreams">${DREAM.map(d=>{const f=d[2];return `<article><div><h3>${d[0]}</h3><p>${d[1]}</p></div><div>${f.length?f.map(x=>`<p><b>${lab(x[0])}.</b> ${x[1]}</p>`).join(""):'<p class="un">Never explained.</p>'}</div></article>`}).join("")}</div>`;
@@ -245,7 +267,7 @@ const rec=fs=>`<ol class="log">${fs.map(f=>`<li><span>${f[2]===3?"The books":lab
 const look=(k,id)=>(HIND[k][id]?`<div class="behind"><h3>In hindsight</h3><p>${HIND[k][id]}</p></div>`:"")+(AFTER[k][id]?`<div class="behind"><h3>After the film</h3><p>${AFTER[k][id]}</p></div>`:"")+(RETN[k][id]?`<div class="behind"><h3>After The Return</h3><p>${RETN[k][id]}</p></div>`:"");
 const more=(k,id)=>PAGE[k][id]?`<p style="margin-top:20px"><a class="btn" href="#x-${PAGE[k][id]}">Explained: ${TOP[PAGE[k][id]].title}</a></p>`:"";
 const folder={who(id){const p=PEO[id];const t=ties(id),c=Object.values(CLU).filter(c=>c.people.some(x=>x[0]===id));
-return `${tile(p.emb)}<div class="in"><h2 id="file-title">${name(p)}</h2><p class="role">${p.role}.</p>${p.actor?`<p class="meta">Played by ${p.actor}</p>`:""}${more("who",id)}${look("who",id)}<h3>What we know</h3>${rec(p.facts)}${t.length?`<h3>Connections</h3><div class="links">${t.map(([o,l])=>chipP(PEO[o],l[0].toUpperCase()+l.slice(1))).join("")}</div>`:""}${c.length?`<h3>Evidence</h3><div class="chips">${c.map(chipC).join("")}</div>`:""}</div>`},
+return `${tile(p.emb)}<div class="in"><h2 id="file-title">${name(p)}</h2><p class="role">${p.role}.</p>${p.actor?`<p class="meta">Played by ${p.actor}</p>`:""}${more("who",id)}${look("who",id)}<h3>What we know</h3>${rec(p.facts)}${t.length?`<h3>Connections</h3><div class="links">${t.map(([o,l])=>chipP(PEO[o],l[0].toUpperCase()+l.slice(1))).join("")}</div>`:""}${c.length?`<h3>Evidence</h3><div class="chips">${c.map(chipC).join("")}</div>`:""}${(q=>q.length?`<h3>Questions and theories</h3>${asks(q)}`:"")(ANSWERS.filter(a=>a.who.includes(id)))}</div>`},
 clue(id){const c=CLU[id];const pp=c.people;
 return `${tile(c.emb)}<div class="in"><h2 id="file-title">${c.title}</h2><p class="role">${solved(c)?`Explained by ${loc(c.closed)}.`:"Still open."}</p><p class="meta">Found: ${c.where}</p>${more("clue",id)}${look("clue",id)}<h3>What we know</h3>${rec(c.facts)}${pp.length?`<h3>Points to</h3><div class="links">${pp.map(([o,,l])=>chipP(PEO[o],l[0].toUpperCase()+l.slice(1))).join("")}</div>`:""}</div>`}};
 const openFile=(kind,id)=>{dlg.innerHTML=nice(`<div class="sheet"><button class="btn x" id="shut">Close</button>${folder[kind](id)}</div>`);if(!dlg.open)dlg.showModal();dlg.scrollTop=0;$("#shut").onclick=()=>dlg.close()};
@@ -254,18 +276,19 @@ dlg.onclose=()=>{if(/^#(who|clue)-/.test(location.hash))history.replaceState(nul
 
 /* ---------- routing ---------- */
 let base="case";
-const nav=()=>$("#nav").innerHTML=NAV.map(k=>`<a href="#${k}" ${k===view||k==="timeline"&&view==="days"?'aria-current="page"':""}>${VIEWS[k][0]}</a>`).join("");
+const nav=()=>$("#nav").innerHTML=NAV.map(k=>`<a href="#${k}" ${k===view||k==="timeline"&&view==="days"||k==="theories"&&(view==="questions"||view==="rivals")?'aria-current="page"':""}>${VIEWS[k][0]}</a>`).join("");
 const epOf=h=>{const m=/^ep-(\d{1,2})$/.exec(h);return m&&+m[1]<=LAST?m:null};
+const askOf=h=>/^q-/.test(h)&&ASK[h.slice(2)]?h.slice(2):null;
 const topOf=h=>/^x-/.test(h)&&TOP[h.slice(2)]?h.slice(2):null;
 function render(stay){const m=epOf(base),x=topOf(base),y=scrollY;
   if(m){view="episodes";const n=+m[1];$("#main").innerHTML=nice(episode(n))}
   else if(x){view="explained";$("#main").innerHTML=nice(topic(x))}
-  else{view=VIEWS[base]?base:"case";$("#main").innerHTML=nice(VIEWS[view][1]());VIEWS[view][2]?.()}
-  weave();document.title=(m?EPS[+m[1]].title+", ":x?TOP[x].title+", ":view==="case"?"":VIEWS[view][0]+", ")+"Twin Peaks case file";nav();const a=$("#nav [aria-current]");if(a)$("#nav").scrollLeft=a.offsetLeft-60;scrollTo(0,stay?y:0)}
+  else{view=askOf(base)?"questions":VIEWS[base]?base:"case";$("#main").innerHTML=nice(VIEWS[view][1]());VIEWS[view][2]?.()}
+  weave();document.title=(askOf(base)?ASK[askOf(base)].q+" ":m?EPS[+m[1]].title+", ":x?TOP[x].title+", ":view==="case"?"":VIEWS[view][0]+", ")+"Twin Peaks case file";nav();const a=$("#nav [aria-current]");if(a)$("#nav").scrollLeft=a.offsetLeft-60;scrollTo(0,stay?y:0);const d=askOf(base)&&$("#"+base);if(d){d.open=true;d.scrollIntoView()}}
 let shown=null;
 function route(){const h=location.hash.slice(1),m=/^(who|clue)-([a-z]+)$/.exec(h);
   if(m&&(m[1]==="who"?PEO:CLU)[m[2]]){if(shown===null){render();shown=base}openFile(m[1],m[2]);return}
-  if(dlg.open)dlg.close();base=epOf(h)||topOf(h)||VIEWS[h]?h:"case";shown=base;render()}
+  if(dlg.open)dlg.close();base=epOf(h)||topOf(h)||askOf(h)||VIEWS[h]?h:"case";shown=base;render()}
 
 /* ---------- links in the text: the first time a page mentions somebody, the name leads to their page ---------- */
 const WORDS=[];
@@ -286,6 +309,9 @@ function weave(){const m=epOf(base),n=m?+m[1]:99,[map,re]=n<FILM?EARLY:n===FILM?
 /* ---------- search ---------- */
 const box=$("#search"),plain=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g,"");let index;
 const build=()=>[...TOPICS.map(t=>["Explained",t.title,t.q,"x-"+t.id,t.emb,[t.short,...t.body.flatMap(b=>[b[0],...b[1]]),...t.sure.map(s=>s[1])],t.id==="judy"?"mother experiment jumping man joudy":t.id==="bomb"?"trinity nuclear test new mexico":t.id==="doubles"?"doppelganger tulpa clone":t.id==="jeffries"?"jeffrey jeffreys phillip philip":t.id==="arm"?"man from another place small man dwarf evolution tree":t.id==="mike"?"one armed man gerard":t.id==="coopers"?"mr c doppelganger evil bad cooper dale":t.id==="fireman"?"giant":""]),
+  ...ANSWERS.map(a=>["Question",a.q,a.short,"q-"+a.id,a.emb,[...a.why,a.but,...a.other],a.words||""]),
+  ...THEORY.map(t=>["Theory",t[1],t[3][0].split(". ")[0].replace(/\.$/,"")+".","theories",t[2],t[3],""]),
+  ...RIVALS.slice(1).map(v=>["Theory",v.title,v.short,"rivals",v.emb,[...v.body,v.by],"fan theory theories"]),
   ...Object.values(PEO).map(p=>["Person",name(p),p.role,"who-"+p.id,p.emb,p.facts.map(f=>f[1]),p.actor+" "+p.names.map(n=>n[1]).join(" ")+({experiment:" mother",double:" doppelganger evil bad dale",bob:" killer",doug:" tulpa"}[p.id]||"")]),
   ...EPS.map(e=>["Episode",(e.n===FILM?"":e.label+": ")+e.title,e.sum,"ep-"+e.n,null,[e.plain||"",...Object.values(e.beats).flat(),...e.watch],e.n>FILM?`season 3 episode ${e.n-FILM} the return`:e.n===FILM?"film movie":"season "+(e.n<8?1:2)]),
   ...Object.values(CLU).map(c=>["Evidence",c.title,latest(c.facts)[1],"clue-"+c.id,c.emb,c.facts.map(f=>f[1]),""]),
