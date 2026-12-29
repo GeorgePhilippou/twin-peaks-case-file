@@ -11,7 +11,8 @@ A wiki for the whole of Twin Peaks: seasons 1 and 2, the film Fire Walk with Me 
 - `data5.js`: the Explained pages (`TOPICS`), the map of who is tied to whom (`NODES`, `EDGES`), the full timeline (`HISTORY`) and the open questions (`OPEN`). Every claim in a page's `sure` list says whether it is shown, said by a character, only in the books, or a reading that was never confirmed.
 - Names in the text of Explained and episode pages turn into links by themselves. The word lists are `WORDS` and `LATER` near the end of `app.js`.
 - `map.js`: the town map. It is written by `node tools/map.mjs`, so edit that file instead. It stops if a road ends in mid-air, runs through a building or mountain, or passes too close to another. Places are positioned by the two numbers after the episode in `PLACES`.
-- `art.js`: original SVG drawings. `app.js`: views, boards and the map viewer. `style.css`: look.
+- `plates.js`: the small lit scenes, one for each person, clue, place and topic. It is written by `sh tools/plates/build.sh` from the files in `tools/plates`, so edit those. `0-kit.js` holds the shared colours, light and settings. An entry uses a scene by its name.
+- `art.js`: the big drawings. `app.js`: views, boards and the map viewer. `style.css`: look.
 - Run: `python3 -m http.server 8947`, then `tests/run.sh`. It opens every page in WebKit and fails on broken text, dead links, script errors or sideways overflow. `tests/labels.mjs` then checks the map at many zooms: no label may cover a building, another label or the buttons.
 
 Facts were checked against Wikipedia and the Twin Peaks fan wiki. The Diane tapes are original.

@@ -6,7 +6,9 @@ const b=await webkit.launch({executablePath:exe});let bad=0;const errs=[];
 const ctx=await b.newContext({viewport:{width:1210,height:834}});let pg;
 const all=["case","episodes","people","board","days","town","dream","explained","timeline",...data.TOPICS.map(t=>"x-"+t.id),...Array.from({length:data.EPS.length},(_,i)=>"ep-"+i),...data.PEOPLE.map(p=>"who-"+p[0]),...data.CLUES.map(c=>"clue-"+c[0])];
 // WebKit ignores hash changes after a burst of about 100 in one document, so reload between short lists of pages
-let turn=0;const fresh=async()=>{if(!pg){pg=await ctx.newPage();pg.on("pageerror",e=>errs.push(e.message));pg.on("console",m=>m.type()==="error"&&errs.push(m.text()))}await pg.goto("http://localhost:8947/?"+turn++)};
+// moving on while app-update.js is asking for file dates cancels those requests, and WebKit calls that an access control error
+const err=m=>/localhost:8947\/\S* due to access control checks/.test(m)||errs.push(m);
+let turn=0;const fresh=async()=>{if(!pg){pg=await ctx.newPage();pg.on("pageerror",e=>err(e.message));pg.on("console",m=>m.type()==="error"&&err(m.text()))}await pg.goto("http://localhost:8947/?"+turn++)};
 const read=routes=>pg.evaluate(async routes=>{const out=[],$=s=>document.querySelector(s);for(const r of routes){if(location.hash!=="#"+r)await Promise.race([new Promise(ok=>{addEventListener("hashchange",ok,{once:true});location.hash=r}),new Promise(ok=>setTimeout(ok,1500))]);
   const g=$("#file");let t=g.open?g.textContent:$("#main").textContent;if(location.hash!=="#"+r)t="NOT REACHED";
   if(r==="town")document.querySelectorAll(".spot").forEach(x=>{x.click();t+=$("#place").textContent});
