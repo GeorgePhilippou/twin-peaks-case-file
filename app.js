@@ -6,7 +6,7 @@ const store={get(k,d){try{return JSON.parse(localStorage.getItem("tp-"+k))??d}ca
 const LAST=EPS.length-1,FILM=30,TOP=Object.fromEntries(TOPICS.map(t=>[t.id,t]));
 /* which people and clues have an Explained page of their own */
 const PAGE={who:{bob:"bob",little:"arm",onearm:"mike",giant:"fireman",jeffries:"jeffries",major:"briggs",diane:"diane",naido:"diane",sarah:"sarah",audrey:"audrey",laura:"laura",carrie:"laura",cooper:"coopers",double:"coopers",doug:"coopers",tremond:"tremonds",jumping:"tremonds",alice:"tremonds",woodsmen:"woodsmen",experiment:"judy",girl:"sarah",lois:"bluerose"},clue:{judy:"judy",mark:"judy",bluerose:"bluerose",owlring:"ring",corn:"garmonbozia",store:"store",three:"numbers",orb:"fireman",seeds:"doubles",glassbox:"judy",pole:"electricity",dream:"redroom",cave:"redroom",caller:"jeffries",capsule:"briggs",scratch:"ending",radio:"bomb"}};
-let moved=store.get("board",{}),order=null,lit=null,near=true,view="case",brd=1;
+let moved=store.get("board",{}),order=null,lit=null,view="case",brd=1;
 
 /* ---------- people and clues ---------- */
 /* each list runs in episode order, so the last entry is where things ended up */
@@ -55,8 +55,8 @@ const L=Object.values(PEO).filter(p=>(!g||p.group===g)&&(name(p)+" "+p.role+" "+
 $("#folk").innerHTML=nice(Object.entries(GROUPS).map(([k,v])=>{const l=L.filter(p=>p.group===k);return l.length?`<section class="group"><h2>${v}</h2><div class="folk">${l.map(p=>`<a class="pol" href="#who-${p.id}">${tile(p.emb,k)}<b>${name(p)}</b><span>${p.role}</span></a>`).join("")}</div></section>`:""}).join("")||"<p>Nobody on file matches that yet.</p>")};
 $("#find").oninput=draw;$("#grp").onchange=draw;draw()}],
 
-board:["Evidence",()=>`<div class="wrap" style="padding-top:clamp(34px,4vw,56px)"><h1>The evidence board</h1><div class="bar"><div class="seg" role="group" aria-label="Which board"><button class="btn quiet" data-brd="1" aria-pressed="${brd===1}">Laura’s case</button><button class="btn quiet" data-brd="2" aria-pressed="${brd===2}">Earle and the woods</button><button class="btn quiet" data-brd="3" aria-pressed="${brd===3}">The film</button><button class="btn quiet" data-brd="4" aria-pressed="${brd===4}">The Return</button></div><select id="jump" class="push" aria-label="Go to a card"><option value="">Find a card</option></select><button class="btn quiet" id="zoom"></button><button class="btn quiet" id="tidy">Reset layout</button></div></div>
-<div class="cork" id="cork" tabindex="0" aria-label="Evidence board, scrolls both ways"><div class="size"><div class="surface"></div></div></div><div id="peek"></div>`,board],
+board:["Evidence",()=>`<div class="wrap" style="padding-top:clamp(34px,4vw,56px)"><h1>The evidence board</h1><p class="lead" style="margin:12px 0 0">Drag to look around, pinch or use the buttons to zoom. Pick a card to light up its strings.</p><div class="bar"><div class="seg" role="group" aria-label="Which board"><button class="btn quiet" data-brd="1" aria-pressed="${brd===1}">Laura’s case</button><button class="btn quiet" data-brd="2" aria-pressed="${brd===2}">Earle and the woods</button><button class="btn quiet" data-brd="3" aria-pressed="${brd===3}">The film</button><button class="btn quiet" data-brd="4" aria-pressed="${brd===4}">The Return</button></div><select id="jump" class="push" aria-label="Go to a card"><option value="">Find a card</option></select><button class="btn quiet" id="tidy">Reset layout</button></div></div>
+<div class="desk"><div class="cork" id="cork" tabindex="0" role="group" aria-label="Evidence board. Use the arrow keys to move, plus and minus to zoom"><div class="surface"></div>${ZOOMS("board")}</div><div id="peek" aria-live="polite"></div></div>`,board],
 
 days:["Laura’s last days",()=>{const film=(order||"film")==="film",ord=film?"film":order==="learned"?"learned":"happened",L=[...DAYS].sort((a,b)=>a[0]-b[0]);if(ord==="learned")L.sort((a,b)=>a[2]-b[2]||a[0]-b[0]);
 return `${when("days")}<div class="wrap band split"><div><h1>Laura’s last days</h1><p class="lead" style="margin-top:16px">${film?"The film goes through her last week in order. Under each day is how it fits with what the series told us.":"The show tells this out of order, through witnesses who are often lying."}</p><div class="bar"><div class="seg" role="group" aria-label="Order"><button class="btn quiet" data-order="film" aria-pressed="${film}">In the film</button><button class="btn quiet" data-order="happened" aria-pressed="${ord==="happened"}">In the series</button><button class="btn quiet" data-order="learned" aria-pressed="${ord==="learned"}">As we learned it</button></div></div></div><div>${film?week():`
@@ -123,7 +123,21 @@ const RANK="northern station rr palmer mill roadhouse sparkwood owlcave grove sc
 /* long names go on two lines */
 const twoLines=t=>{if(t.length<18)return t;const g=[...t.matchAll(/ /g)].map(m=>m.index).sort((a,b)=>Math.abs(a-t.length*.6)-Math.abs(b-t.length*.6))[0];return t.slice(0,g)+" <br>"+t.slice(g+1)};
 const MAP=()=>{const L=[...PLACES],A=MAPART,part=i=>L.map(p=>i?`<g class="bld" data-p="${p[0]}">${A.parts[p[0]][1]}</g>`:A.parts[p[0]][0]).join("");
-  return `<div class="town"><div class="mapbox" tabindex="0" role="group" aria-label="Map of Twin Peaks. Use the arrow keys to move, plus and minus to zoom"><svg class="art" aria-hidden="true"><defs>${A.defs}</defs><g class="day">${A.under}${part(0)}${A.roads}${A.over}${part(1)}<g class="lettering">${A.text}</g></g><g class="cave">${A.cave}</g></svg><div class="spots">${L.sort((a,b)=>a[4]-b[4]).map(p=>`<button class="spot" data-p="${p[0]}" aria-pressed="false">${twoLines(p[1])}</button>`).join("")}</div><div class="zoom"><button data-z="in" aria-label="Zoom in">+</button><button data-z="out" aria-label="Zoom out">−</button><button data-z="fit" aria-label="Show the whole map"><svg viewBox="0 0 20 20"><path d="M3 5l5-2 5 2 4-2v12l-4 2-5-2-5 2zM8 3v12M13 5v12"/></svg></button><button data-z="full" aria-label="Fill the screen" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/></svg></button></div><p class="hint" role="status"></p></div><div id="place" aria-live="polite"></div></div>`};
+  return `<div class="town"><div class="mapbox" tabindex="0" role="group" aria-label="Map of Twin Peaks. Use the arrow keys to move, plus and minus to zoom"><svg class="art" aria-hidden="true"><defs>${A.defs}</defs><g class="day">${A.under}${part(0)}${A.roads}${A.over}${part(1)}<g class="lettering">${A.text}</g></g><g class="cave">${A.cave}</g></svg><div class="spots">${L.sort((a,b)=>a[4]-b[4]).map(p=>`<button class="spot" data-p="${p[0]}" aria-pressed="false">${twoLines(p[1])}</button>`).join("")}</div>${ZOOMS("map")}<p class="hint" role="status"></p></div><div id="place" aria-live="polite"></div></div>`};
+const ZOOMS=what=>`<div class="zoom"><button data-z="in" aria-label="Zoom in">+</button><button data-z="out" aria-label="Zoom out">−</button><button data-z="fit" aria-label="Show the whole ${what}"><svg viewBox="0 0 20 20"><path d="M2 4h16v12H2zM5 7h3v3H5zM12 7h3v3h-3zM8.500 12h3"/></svg></button><button data-z="full" aria-label="Fill the screen" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/></svg></button></div>`;
+/* Moving about, shared by the map and the evidence board: one finger or the mouse drags and glides on, two fingers zoom.
+   A trackpad pinch in Safari arrives as its own kind of event. */
+function drags(box,{pan,zoom,stop,skip}){
+  const calm=matchMedia("(prefers-reduced-motion:reduce)").matches,pts=new Map();let speed=[0,0],last=0,travel=0,glideId=0;
+  const at=e=>{const r=box.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]},halt=()=>{cancelAnimationFrame(glideId);stop()};
+  box.addEventListener("pointerdown",e=>{if(!pts.size)travel=0;if(e.button||skip(e))return;halt();pts.set(e.pointerId,at(e));speed=[0,0];last=e.timeStamp});
+  box.addEventListener("pointermove",e=>{const a=pts.get(e.pointerId);if(!a)return;if(e.pointerType==="mouse"&&!e.buttons){pts.delete(e.pointerId);return}const b=at(e);pts.set(e.pointerId,b);
+    if(pts.size===1){const d=[b[0]-a[0],b[1]-a[1]];travel+=Math.hypot(...d);if(travel<=6)return;if(!box.hasPointerCapture(e.pointerId))box.setPointerCapture(e.pointerId);box.classList.add("grab");const dt=Math.max(8,e.timeStamp-last);speed=speed.map((v,i)=>v*.6+d[i]/dt*.4);last=e.timeStamp;pan(...d)}
+    else{travel=99;const o=[...pts].find(([i])=>i!==e.pointerId)[1],gap=p=>Math.hypot(p[0]-o[0],p[1]-o[1])||1,mid=p=>[(p[0]+o[0])/2,(p[1]+o[1])/2],m0=mid(a),m1=mid(b);pan(m1[0]-m0[0],m1[1]-m0[1]);zoom(...m1,gap(b)/gap(a))}});
+  const up=e=>{if(!pts.delete(e.pointerId))return;if(pts.size)return speed=[0,0];box.classList.remove("grab");if(travel>6&&e.type==="pointerup"&&!calm&&e.timeStamp-last<60&&Math.hypot(...speed)>.15){let t=performance.now();const glide=n=>{const dt=Math.min(40,n-t);t=n;speed=speed.map(v=>v*.995**dt);pan(speed[0]*dt,speed[1]*dt);if(Math.hypot(...speed)>.03&&box.isConnected)glideId=requestAnimationFrame(glide)};glideId=requestAnimationFrame(glide)}};
+  box.addEventListener("pointerup",up);box.addEventListener("pointercancel",up);
+  let g0=1;box.addEventListener("gesturestart",e=>{e.preventDefault();g0=1});box.addEventListener("gesturechange",e=>{e.preventDefault();if(!pts.size){zoom(...at(e),e.scale/g0);g0=e.scale}});
+  return{at,moved:()=>travel>6,halt}}
 function startMap(){
   const town=$(".town"),box=$(".mapbox"),art=$(".art"),spots=$$(".spot"),xy=Object.fromEntries(PLACES.map(p=>[p[0],p])),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
   let w=0,h=0,min=.3,drawn=null,rest,anim=0,moved_=false;const max=2.6,lim=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -158,25 +172,16 @@ function startMap(){
     place();clearTimeout(rest);rest=setTimeout(()=>box.isConnected&&draw(),160)};
   const zoomAt=(px,py,k)=>{k=lim(k,min,max);const wx=(px-left())/cam.k,wy=(py-top())/cam.k;cam.k=k;cam.x=wx+(w/2-px)/k;cam.y=wy+(h/2-py)/k;show()};
   const stop=()=>{cancelAnimationFrame(anim);anim=0};
-  const fly=(x,y,k)=>{stop();const a={...cam};const to={k:lim(k,min,max)};to.x=lim(x,w/2/to.k,MW-w/2/to.k);to.y=lim(y,h/2/to.k,MH-h/2/to.k);if(calm){Object.assign(cam,to);return show()}
+  const fly=(x,y,k)=>{hand.halt();const a={...cam};const to={k:lim(k,min,max)};to.x=lim(x,w/2/to.k,MW-w/2/to.k);to.y=lim(y,h/2/to.k,MH-h/2/to.k);if(calm){Object.assign(cam,to);return show()}
     const t0=performance.now(),step=t=>{if(!box.isConnected)return;const u=Math.min(1,(t-t0)/480),e=1-(1-u)**3;cam.k=a.k*(to.k/a.k)**e;const f=Math.abs(to.k-a.k)<.001?e:(1/a.k-1/cam.k)/(1/a.k-1/to.k);cam.x=a.x+(to.x-a.x)*f;cam.y=a.y+(to.y-a.y)*f;show();anim=u<1?requestAnimationFrame(step):0};anim=requestAnimationFrame(step)};
   const size=first=>{w=box.clientWidth;h=box.clientHeight;if(!w||!h)return;min=Math.max(w/MW,h/MH);cam??={x:1130,y:900,k:Math.max(min,w<700?.42:0)};if(first)drawn=null;clampCam();draw();show()};
   const pick=(id,go)=>{spotId=id;const p=xy[id];spots.forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===id));$$(".bld",art).forEach(g=>g.classList.toggle("on",g.dataset.p===id));$("#place").innerHTML=nice(`${tile(p[5])}<h2>${p[1]}</h2><ul class="plain">${p[6].map(f=>`<li><small>${lab(f[0])}${f[2]===2?", deleted scene":""}</small>${f[1]}</li>`).join("")}</ul>`);$("#place").scrollTop=0;
     if(go)fly(p[3],p[4]-30,Math.max(cam.k,1.15));else names()};
-  /* moving: one finger or the mouse drags, two fingers zoom */
-  const pts=new Map();let speed=[0,0],last=0,travel=0;const at=e=>{const r=box.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-  box.addEventListener("pointerdown",e=>{if(e.button||e.target.closest(".zoom"))return;stop();if(!pts.size)travel=0;pts.set(e.pointerId,at(e));speed=[0,0];last=e.timeStamp});
-  box.addEventListener("pointermove",e=>{const a=pts.get(e.pointerId);if(!a)return;if(e.pointerType==="mouse"&&!e.buttons){pts.delete(e.pointerId);return}const b=at(e);
-    if(pts.size===1){const d=[b[0]-a[0],b[1]-a[1]];travel+=Math.hypot(...d);if(travel>6){if(!box.hasPointerCapture(e.pointerId))box.setPointerCapture(e.pointerId);box.classList.add("grab");cam.x-=d[0]/cam.k;cam.y-=d[1]/cam.k;const dt=Math.max(8,e.timeStamp-last);speed=speed.map((v,i)=>v*.6+d[i]/dt*.4);last=e.timeStamp;pts.set(e.pointerId,b);show()}else pts.set(e.pointerId,b)}
-    else{travel=99;const o=[...pts].find(([i])=>i!==e.pointerId)[1],d0=Math.hypot(a[0]-o[0],a[1]-o[1])||1,d1=Math.hypot(b[0]-o[0],b[1]-o[1])||1,m0=[(a[0]+o[0])/2,(a[1]+o[1])/2],m1=[(b[0]+o[0])/2,(b[1]+o[1])/2];cam.x-=(m1[0]-m0[0])/cam.k;cam.y-=(m1[1]-m0[1])/cam.k;pts.set(e.pointerId,b);clampCam();zoomAt(m1[0],m1[1],cam.k*d1/d0)}});
-  const up=e=>{if(!pts.delete(e.pointerId))return;if(pts.size)return speed=[0,0];box.classList.remove("grab");if(travel>6&&e.type==="pointerup"&&!calm&&e.timeStamp-last<60&&Math.hypot(...speed)>.15){let t=performance.now();const glide=n=>{const dt=Math.min(40,n-t);t=n;speed=speed.map(v=>v*.995**dt);cam.x-=speed[0]*dt/cam.k;cam.y-=speed[1]*dt/cam.k;show();anim=Math.hypot(...speed)>.03&&box.isConnected?requestAnimationFrame(glide):0};anim=requestAnimationFrame(glide)}};
-  box.addEventListener("pointerup",up);box.addEventListener("pointercancel",up);
+  const hand=drags(box,{stop,skip:e=>e.target.closest(".zoom"),pan:(x,y)=>{cam.x-=x/cam.k;cam.y-=y/cam.k;show()},zoom:(x,y,f)=>zoomAt(x,y,cam.k*f)}),at=hand.at;
   box.addEventListener("click",e=>{const z=e.target.closest("[data-z]")?.dataset.z;if(z){if(z==="in"||z==="out")fly(cam.x,cam.y,cam.k*(z==="in"?1.6:1/1.6));else if(z==="fit")fly(MW/2,MH/2,min);else full(!town.classList.contains("full"));return}
-    if(travel>6&&e.detail)return;const p=e.target.closest("[data-p]");if(p&&!(cave&&p.classList.contains("bld")))pick(p.dataset.p,e.detail===0&&e.isTrusted)});
+    if(hand.moved()&&e.detail)return;const p=e.target.closest("[data-p]");if(p&&!(cave&&p.classList.contains("bld")))pick(p.dataset.p,e.detail===0&&e.isTrusted)});
   box.addEventListener("dblclick",e=>{if(e.target.closest(".zoom,.spot"))return;const[x,y]=at(e),k=Math.min(max,cam.k*1.8),wx=(x-left())/cam.k,wy=(y-top())/cam.k;fly(wx+(w/2-x)/k,wy+(h/2-y)/k,k)});
   let ht;box.addEventListener("wheel",e=>{if(e.ctrlKey||e.metaKey||town.classList.contains("full")){e.preventDefault();stop();zoomAt(...at(e),cam.k*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0025)))}else{const t=$(".hint",box);t.textContent="Pinch, or hold ⌘ or Ctrl and scroll, to zoom";t.classList.add("show");clearTimeout(ht);ht=setTimeout(()=>t.classList.remove("show"),1300)}},{passive:false});
-  /* a trackpad pinch in Safari arrives as its own kind of event */
-  let g0=1;box.addEventListener("gesturestart",e=>{e.preventDefault();g0=cam.k});box.addEventListener("gesturechange",e=>{e.preventDefault();if(!pts.size)zoomAt(...at(e),g0*e.scale)});
   box.addEventListener("keydown",e=>{const d={ArrowLeft:[-90,0],ArrowRight:[90,0],ArrowUp:[0,-90],ArrowDown:[0,90]}[e.key];if(d){e.preventDefault();stop();cam.x+=d[0]/cam.k;cam.y+=d[1]/cam.k;show()}else if(e.key==="+"||e.key==="=")fly(cam.x,cam.y,cam.k*1.6);else if(e.key==="-")fly(cam.x,cam.y,cam.k/1.6)});
   const full=on=>{town.classList.toggle("full",on);document.documentElement.classList.toggle("mapfull",on);const b=$("[data-z=full]");b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",on?"Leave full screen":"Fill the screen")};document.documentElement.classList.remove("mapfull");
   town.addEventListener("keydown",e=>{if(e.key==="Escape"&&town.classList.contains("full"))full(false)});
@@ -186,34 +191,52 @@ function startMap(){
   mapWatch?.disconnect();mapWatch=new ResizeObserver(()=>box.isConnected?size():mapWatch.disconnect());size(1);mapWatch.observe(box);pick(spotId);layer();document.fonts?.ready.then(()=>{spots.forEach(b=>b._w=b._h=null);if(box.isConnected)names()})}
 
 /* ---------- the board ---------- */
+const bcam={};let boardWatch;
 const spot=(id,s)=>moved[id]||[40+s[0]*212+((s[1]*37+s[0]*23)%34),34+s[1]*200+((s[0]*41)%30)];
 function board(){
   const two=brd>1,pk=["p-","q-","f-","r-"][brd-1],home=["p-laura","q-earle","f-laura","r-double"][brd-1];
   const S=$(".surface"),cork=$("#cork"),cl=Object.values(CLU).filter(c=>c.set===brd),pp=[PINNED,PINNED2,PINNED3,PINNED4][brd-1],pos={},edges=[];
   cl.forEach(c=>pos["c-"+c.id]=spot("c-"+c.id,c.slot));pp.forEach(([id,s])=>pos[pk+id]=spot(pk+id,s));
   cl.forEach(c=>c.people.forEach(([id,,l])=>{if(pos[pk+id])edges.push(["c-"+c.id,pk+id,l])}));
-  S.innerHTML=nice(`<svg></svg>`+cl.map(c=>`<button class="pin" data-k="c-${c.id}">${tile(c.emb)}<b>${c.title}</b><span class="st ${solved(c)?"ok":""}">${solved(c)?"Explained":"Open"}</span></button>`).join("")+pp.map(([id])=>`<button class="pin who" data-k="${pk}${id}">${tile(PEO[id].emb,PEO[id].group)}<b>${name(PEO[id])}</b></button>`).join(""));
+  S.innerHTML=nice(`<svg class="lines"></svg><svg class="words"></svg>`+cl.map(c=>`<button class="pin" data-k="c-${c.id}">${tile(c.emb)}<b>${c.title}</b><span class="st ${solved(c)?"ok":""}">${solved(c)?"Explained":"Open"}</span></button>`).join("")+pp.map(([id])=>`<button class="pin who" data-k="${pk}${id}">${tile(PEO[id].emb,PEO[id].group)}<b>${name(PEO[id])}</b></button>`).join(""));
   const pins=Object.fromEntries($$(".pin",S).map(b=>[b.dataset.k,b]));
   $("#jump").innerHTML='<option value="">Find a card</option>'+Object.keys(pins).map(k=>`<option value="${k}">${$("b",pins[k]).textContent}</option>`).join("");
   const W=Math.max(1760,...Object.values(pos).map(v=>v[0]+200)),H=Math.max(1050,...Object.values(pos).map(v=>v[1]+215));S.style.width=W+"px";S.style.height=H+"px";
-  $$("[data-brd]").forEach(b_=>b_.onclick=()=>{brd=+b_.dataset.brd;lit=null;near=true;render(true);$(`[data-brd="${brd}"]`).focus()});
-  const scale=()=>near?1:Math.max(.2,(cork.clientWidth)/W);
-  const strings=()=>{const mid=k=>[pos[k][0]+82,pos[k][1]+2];$("svg",S).innerHTML=edges.map(([a,b_,l])=>{const[x,y]=mid(a),[u,v]=mid(b_),on=lit&&(a===lit||b_===lit)?" lit":"",sag=Math.hypot(u-x,v-y)*.07;return `<path class="str${on}" d="M${x} ${y}Q${(x+u)/2} ${(y+v)/2+sag} ${u} ${v}"/><text class="${on}" x="${(x+u)/2}" y="${(y+v)/2+sag/2-6}">${l}</text>`}).join("")};
-  const place=()=>{const z=scale();S.style.transform=`scale(${z})`;Object.assign($(".size").style,{width:W*z+"px",height:H*z+"px"});cork.style.height=near?"":Math.min(innerHeight*.8,H*z+24)+"px";for(const k in pins){pins[k].style.left=pos[k][0]+"px";pins[k].style.top=pos[k][1]+"px"}strings()};
+  $$("[data-brd]").forEach(b_=>b_.onclick=()=>{brd=+b_.dataset.brd;lit=null;render(true);$(`[data-brd="${brd}"]`).focus()});
+  /* the camera: x and y are the point of the board in the middle of the view, k is the zoom */
+  const desk=$(".desk"),calm=matchMedia("(prefers-reduced-motion:reduce)").matches,EDGE=46,lim=(v,a,b)=>a>b?(a+b)/2:Math.min(b,Math.max(a,v));let w=0,h=0,min=.2,anim=0,rest;const max=2.2;
+  const cam=bcam[brd]??={x:0,y:0,k:0};
+  const inside=c=>{c.k=lim(c.k,min,max);const mx=w/2/c.k-EDGE,my=h/2/c.k-EDGE;c.x=lim(c.x,mx,W-mx);c.y=lim(c.y,my,H-my);return c};
+  const show=()=>{inside(cam);S.style.transform=`translate(${w/2-cam.x*cam.k}px,${h/2-cam.y*cam.k}px) scale(${cam.k})`;S.classList.toggle("far",cam.k<.62);S.style.willChange="transform";clearTimeout(rest);rest=setTimeout(()=>S.style.willChange="",180)};
+  const stop=()=>cancelAnimationFrame(anim);
+  const zoomAt=(px,py,k)=>{k=Math.min(max,Math.max(min,k));const x=cam.x+(px-w/2)/cam.k,y=cam.y+(py-h/2)/cam.k;cam.k=k;cam.x=x-(px-w/2)/k;cam.y=y-(py-h/2)/k;show()};
+  const fly=(x,y,k)=>{hand.halt();const a={...cam},to=inside({x,y,k});if(calm||!w){Object.assign(cam,to);return show()}const t0=performance.now(),step=t=>{if(!cork.isConnected)return;const u=Math.min(1,Math.max(0,(t-t0)/420)),e=1-(1-u)**3;cam.k=a.k*(to.k/a.k)**e;const f=Math.abs(to.k-a.k)<.001?e:(1/a.k-1/cam.k)/(1/a.k-1/to.k);cam.x=a.x+(to.x-a.x)*f;cam.y=a.y+(to.y-a.y)*f;show();if(u<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)};
+  /* a mouse on a card moves the card; anywhere else, and with a finger, it moves the board */
+  const hand=drags(cork,{stop,skip:e=>e.target.closest(".zoom")||e.pointerType!=="touch"&&e.target.closest(".pin"),pan:(x,y)=>{cam.x-=x/cam.k;cam.y-=y/cam.k;show()},zoom:(x,y,f)=>zoomAt(x,y,cam.k*f)});
+  const full=on=>{desk.classList.toggle("full",on);document.documentElement.classList.toggle("mapfull",on);const b=$("[data-z=full]",cork);b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",on?"Leave full screen":"Fill the screen")};document.documentElement.classList.remove("mapfull");
+  cork.onclick=e=>{const z=e.target.closest("[data-z]")?.dataset.z;if(z==="in"||z==="out")fly(cam.x,cam.y,cam.k*(z==="in"?1.5:1/1.5));else if(z==="fit")fly(W/2,H/2,min);else if(z)full(!desk.classList.contains("full"));else if(lit&&!hand.moved()&&!e.target.closest(".pin"))light(lit)};
+  cork.ondblclick=e=>{if(e.target.closest(".zoom,.pin"))return;const[x,y]=hand.at(e),k=Math.min(max,cam.k*1.7),X=cam.x+(x-w/2)/cam.k,Y=cam.y+(y-h/2)/cam.k;fly(X-(x-w/2)/k,Y-(y-h/2)/k,k)};
+  /* scrolling moves the board, and hands over to the page once the board has reached its edge */
+  cork.addEventListener("wheel",e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();hand.halt();return zoomAt(...hand.at(e),cam.k*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0025)))}const u=e.deltaMode?18:1,o=[cam.x,cam.y];hand.halt();cam.x+=(e.shiftKey&&!e.deltaX?e.deltaY:e.deltaX)*u/cam.k;cam.y+=(e.shiftKey?0:e.deltaY)*u/cam.k;show();if(Math.abs(cam.x-o[0])+Math.abs(cam.y-o[1])>.01||desk.classList.contains("full"))e.preventDefault()},{passive:false});
+  cork.onkeydown=e=>{const d={ArrowLeft:[-90,0],ArrowRight:[90,0],ArrowUp:[0,-90],ArrowDown:[0,90]}[e.key];if(d){e.preventDefault();hand.halt();cam.x+=d[0]/cam.k;cam.y+=d[1]/cam.k;show()}else if(e.key==="+"||e.key==="=")fly(cam.x,cam.y,cam.k*1.5);else if(e.key==="-")fly(cam.x,cam.y,cam.k/1.5)};
+  desk.onkeydown=e=>{if(e.key==="Escape"&&desk.classList.contains("full"))full(false)};
+  const size=()=>{w=cork.clientWidth;h=cork.clientHeight;if(!w||!h)return;min=Math.min(w/(W+2*EDGE),h/(H+2*EDGE),1);if(!cam.k){const c=pos[lit||home];Object.assign(cam,{x:c[0]+82,y:c[1]+90,k:w<700?.8:1})}show()};
+  const strings=()=>{const mid=k=>[pos[k][0]+82,pos[k][1]+2];let words="";$(".lines",S).innerHTML=edges.map(([a,b_,l])=>{const[x,y]=mid(a),[u,v]=mid(b_),on=lit&&(a===lit||b_===lit)?" lit":"",sag=Math.hypot(u-x,v-y)*.07,path=`d="M${x} ${y}Q${(x+u)/2} ${(y+v)/2+sag} ${u} ${v}"`;if(on){/* the label sits just above the lower card's pin when one card hangs below the other */const t=v-y>90?.8:y-v>90?.2:.5,q=(a,b,c)=>(1-t)**2*a+2*t*(1-t)*b+t*t*c;words+=`<text x="${q(x,(x+u)/2,u)}" y="${q(y,(y+v)/2+sag,v)-6}">${l}</text>`}return `<path class="shade${on}" ${path}/><path class="str${on}" ${path}/>`}).join("");$(".words",S).innerHTML=words};
+  const place=()=>{for(const k in pins){pins[k].style.left=pos[k][0]+"px";pins[k].style.top=pos[k][1]+"px"}strings()};
   const peek=()=>{const k=lit,el=$("#peek");if(!k||!pins[k]){el.innerHTML="<div class='wrap'><h3>Pick a card</h3><p>Its strings light up and its story appears here. With a mouse you can drag cards around.</p></div>";return}
     const id=k.slice(2);if(k[0]==="c"){const c=CLU[id];el.innerHTML=nice(`<div class="wrap"><h3>${c.title}</h3><p>${latest(c.facts)[1]}</p><a class="btn" href="#clue-${id}">Open the full record</a></div>`)}else{const p=PEO[id];el.innerHTML=nice(`<div class="wrap"><h3>${name(p)}</h3><p>${latest(p.facts)?.[1]||p.role}</p><a class="btn" href="#who-${id}">Open the file</a></div>`)}};
   const light=k=>{lit=lit===k?null:k;S.classList.toggle("focus",!!lit);const on=new Set([lit]);edges.forEach(([a,b_])=>{if(a===lit)on.add(b_);if(b_===lit)on.add(a)});for(const q in pins){pins[q].classList.toggle("lit",on.has(q));pins[q].setAttribute("aria-pressed",q===lit)}strings();peek()};
-  const go=k=>{const z=scale();cork.scrollTo({left:(pos[k][0]+82)*z-cork.clientWidth/2,top:(pos[k][1]+80)*z-cork.clientHeight/2})};
+  const go=k=>fly(pos[k][0]+82,pos[k][1]+90,Math.max(cam.k,.9));
   for(const k in pins){const b_=pins[k];let d=null,drag=false;
     b_.onpointerdown=e=>{if(e.pointerType==="touch"||e.button)return;drag=false;d=[e.clientX,e.clientY,...pos[k]];b_.setPointerCapture(e.pointerId)};
-    b_.onpointermove=e=>{if(!d)return;const z=scale(),x=(e.clientX-d[0])/z,y=(e.clientY-d[1])/z;if(!drag&&Math.hypot(x,y)<6)return;drag=true;pos[k]=[Math.min(W-170,Math.max(4,d[2]+x)),Math.min(H-170,Math.max(10,d[3]+y))];place()};
+    b_.onpointermove=e=>{if(!d)return;const x=(e.clientX-d[0])/cam.k,y=(e.clientY-d[1])/cam.k;if(!drag&&Math.hypot(x,y)*cam.k<6)return;drag=true;pos[k]=[Math.min(W-170,Math.max(4,d[2]+x)),Math.min(H-170,Math.max(10,d[3]+y))];place()};
     b_.onpointerup=b_.onpointercancel=()=>{if(d&&drag){moved[k]=pos[k];store.set("board",moved)}d=null};
-    b_.onclick=()=>{if(drag){drag=false;return}light(k)}}
-  const zl=()=>$("#zoom").textContent=near?"See the whole board":"Move in close";
-  $("#zoom").onclick=()=>{near=!near;zl();place();if(near)go(lit&&pins[lit]?lit:home);else cork.scrollTo(0,0)};
+    b_.onclick=e=>{if(drag){drag=false;return}if(hand.moved()&&e.detail)return;light(k)};
+    b_.onfocus=()=>{if(!b_.matches(":focus-visible"))return;const x=w/2+(pos[k][0]+82-cam.x)*cam.k,y=h/2+(pos[k][1]+90-cam.y)*cam.k;if(x<90||y<90||x>w-90||y>h-90)fly(pos[k][0]+82,pos[k][1]+90,cam.k)}}
   $("#tidy").onclick=()=>{moved={};store.set("board",moved);render(true)};
   $("#jump").onchange=e=>{const k=e.target.value;if(!k)return;if(lit!==k)light(k);go(k);e.target.value=""};
-  zl();place();const keep=lit;lit=null;if(keep&&pins[keep])light(keep);else peek();go(lit||home);window.onresize=()=>view==="board"&&$(".surface")===S&&place();
+  place();const keep=lit;lit=null;if(keep&&pins[keep])light(keep);else peek();
+  boardWatch?.disconnect();boardWatch=new ResizeObserver(()=>cork.isConnected?size():boardWatch.disconnect());size();boardWatch.observe(cork);
 }
 
 /* ---------- folders ---------- */
